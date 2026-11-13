@@ -275,7 +275,7 @@ footer .prov { margin-top: 10px; color: var(--rule-2); }
   <section>
     <p class="sec-eyebrow">Тест 2 · stereo АТС · контекст</p>
     <h2>Контекст и данные АТС-прогона</h2>
-    <p>Тестировались два ASR-сервиса - Whisper (<span class="mono">w.1bitai.ru</span>) и Newton (<span class="mono">bit-dual-channel.1bitai.ru</span>) - на 4 стерео АТС-звонках (<span class="mono">t_1</span>..<span class="mono">t_4</span>) из архива <span class="mono">Тестовые звонки final (1).zip</span>. Каждый файл - MP3 stereo, длительность примерно 62-71 секунду. Прогон выполнен командой <span class="mono">python3 transcribe.py &lt;audio&gt; --backend whisper|newton --remove-timestamps</span>.</p>
+    <p>Тестировались два ASR-сервиса - Whisper (<span class="mono">whisper.internal.example</span>) и Newton (<span class="mono">dual-channel.internal.example</span>) - на 4 стерео АТС-звонках (<span class="mono">t_1</span>..<span class="mono">t_4</span>) из архива <span class="mono">Тестовые звонки final (1).zip</span>. Каждый файл - MP3 stereo, длительность примерно 62-71 секунду. Прогон выполнен командой <span class="mono">python3 transcribe.py &lt;audio&gt; --backend whisper|newton --remove-timestamps</span>.</p>
     <p>Эталон взят из локальных <span class="mono">t_*.txt</span> и сверялся с Google Doc «Тест Whisper large v3 и Бит Ньютон». Разметка субъективная: содержит пометки <span class="mono">[НЕ МОГУ РАЗОБРАТЬ]</span>, расхождения по именам и правки в комментариях. Поэтому WER и CER служат ориентиром, а не строгой финальной статистикой.</p>
   </section>
 
@@ -436,7 +436,7 @@ footer .prov { margin-top: 10px; color: var(--rule-2); }
   <section>
     <p class="sec-eyebrow">Тест 1 · mono · контекст</p>
     <h2>Контекст и задача</h2>
-    <p>Сравниваем два развёрнутых ASR-сервиса: Whisper (<span class="mono">w.1bitai.ru</span>) и Newton (<span class="mono">bit-dual-channel.1bitai.ru</span>) на русской речи, приближенной к рабочим созвонам. <strong>Данные:</strong> 12 сэмплов IT-подкаста «Подлодка» (bond005/podlodka_speech, HuggingFace) и 10 телефонных звонков из OpenSTT (Joarnixon/open-stt-calls, HuggingFace). Оба датасета с ручным эталоном. Дата прогона: 2026-05-30.</p>
+    <p>Сравниваем два развёрнутых ASR-сервиса: Whisper (<span class="mono">whisper.internal.example</span>) и Newton (<span class="mono">dual-channel.internal.example</span>) на русской речи, приближенной к рабочим созвонам. <strong>Данные:</strong> 12 сэмплов IT-подкаста «Подлодка» (bond005/podlodka_speech, HuggingFace) и 10 телефонных звонков из OpenSTT (Joarnixon/open-stt-calls, HuggingFace). Оба датасета с ручным эталоном. Дата прогона: 2026-05-30.</p>
     <div class="note" style="margin-top:6px"><p><strong>Ограничения:</strong> 22 сэмпла - ориентир, не статистически значимый результат; для надёжных выводов нужно 200+ сэмплов. Числа не нормализовались: «351» против «триста пятнадцатый» засчитывается как ошибка в WER.</p></div>
   </section>
 
@@ -509,7 +509,7 @@ footer .prov { margin-top: 10px; color: var(--rule-2); }
     <h2>Природа ошибок Newton (WER &gt; 100%)</h2>
     <div class="note">
       <span class="tag">Не тестировался в своём режиме</span>
-      <p>Newton (<span class="mono">bit-dual-channel.1bitai.ru</span>) создан для стерео-звонков: два спикера на двух каналах. На mono-аудио он видит один канал и дублирует каждую реплику как SPEAKER_LEFT + SPEAKER_RIGHT. После нормализации спикер-меток текст всё равно остаётся вдвое длиннее эталона - отсюда WER &gt; 100%.</p>
+      <p>Newton (<span class="mono">dual-channel.internal.example</span>) создан для стерео-звонков: два спикера на двух каналах. На mono-аудио он видит один канал и дублирует каждую реплику как SPEAKER_LEFT + SPEAKER_RIGHT. После нормализации спикер-меток текст всё равно остаётся вдвое длиннее эталона - отсюда WER &gt; 100%.</p>
       <p>Это несовместимость входных данных, а не плохое распознавание. Результаты несопоставимы с Whisper. Newton нужно тестировать на реальных стерео-звонках - только там виден его настоящий уровень точности (29.7% на АТС выше).</p>
     </div>
   </section>
