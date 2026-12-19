@@ -1,5 +1,5 @@
 const fs=require('fs')
 const read=f=>fs.readFileSync(f,'utf8')
-const art=Object.fromEntries(fs.readdirSync('art').sort().filter(f=>f.endsWith('.webp')).map(f=>[f.split('.')[0],'data:image/webp;base64,'+fs.readFileSync('art/'+f).toString('base64')]))
-const html=read('shell.html').replace('/*css*/',()=>read('style.css')).replace('/*app*/',()=>['const ART='+JSON.stringify(art),...['engine','rules','board','app'].map(f=>read(f+'.js'))].join(';\n'))
+const art=Object.fromEntries(fs.readdirSync('art').sort().filter(f=>f.endsWith('.webp')&&!/^(camp|fort|road)\d/.test(f)).map(f=>[f.split('.')[0],'data:image/webp;base64,'+fs.readFileSync('art/'+f).toString('base64')]))
+const html=read('shell.html').replace('/*css*/',()=>read('style.css')).replace('/*app*/',()=>['const ART='+JSON.stringify(art),...['engine','rules','pieces','board','app'].map(f=>read(f+'.js'))].join(';\n'))
 fs.writeFileSync('index.html',html)

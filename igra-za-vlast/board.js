@@ -9,7 +9,7 @@ const icon=k=>`<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="non
 const button=(label,cmd,cls='btn',disabled=false,tip='')=>`<button class="${cls}" data-do="${cmd}" ${disabled?'disabled':''} ${tip?`aria-label="${tip}" title="${tip}"`:''}>${label}</button>`
 const sq=(k,c,t,d=false)=>button(icon(k),c,'square',d,t)
 const idx=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
-const medal=i=>`<span class="medal" style="--color:${colors[i]};background-image:url(${ART['road'+i]});background-size:cover"></span>`
+const medal=i=>`<span class="medal">${token(i)}</span>`
 const dice=a=>`<div class="dice">${a.map(n=>`<div class="die" aria-label="${n}">${idx(9,i=>`<i style="visibility:${['','4','26','246','0268','02468','023568'][n].includes(i)?'visible':'hidden'}"></i>`)}</div>`).join('')}</div>`
 function compass(){
  const rose=`<circle r="94"/><circle r="90"/><circle r="65"/>${idx(72,i=>`<path transform="rotate(${i*5})" d="M0 -90v${i%3?4:10}"/>`)}${idx(8,i=>`<g transform="rotate(${45*i}) scale(${i%2?.65:1})"><path d="M-10 0 0-111 10 0Z"/><path fill="#bbac7d" d="M0 0 0-111 10 0Z"/></g>`)}<circle r="17" fill="#112633"/><circle r="11"/>`
@@ -20,20 +20,22 @@ const hex=(r=59)=>idx(6,i=>`${Math.sin(i*Math.PI/3)*r},${-Math.cos(i*Math.PI/3)*
 const mid=e=>{const {a,b}=GEO.E[e],A=GEO.V[a],B=GEO.V[b];return {x:(A.x+B.x)/2,y:(A.y+B.y)/2}}
 const spot=(k,i)=>k==='road'?mid(i):['camp','fort','v'].includes(k)?GEO.V[i]:GEO.H[i]
 const at=(k,i)=>{const {x,y}=spot(k,i);return P(x,y)}
-const hit=(cmd,t)=>`class="hit" data-do="${cmd}" role="button" aria-label="${t}"><title>${t}</title>`
+const hit=(cmd,t)=>`class="hit" tabindex="0" data-do="${cmd}" role="button" aria-label="${t}"><title>${t}</title>`
 function edgeLine(e,col,w,cap=10){
  const {a,b}=GEO.E[e],A=GEO.V[a],B=GEO.V[b]
  return `<path d="M${A.x+(B.x-A.x)*cap/60} ${A.y+(B.y-A.y)*cap/60} L${B.x+(A.x-B.x)*cap/60} ${B.y+(A.y-B.y)*cap/60}" stroke="${col}" stroke-linecap="round" stroke-width="${w}"/>`
 }
 function piece(p,k,s=1){
- const road=k==='road',f=k==='fort'
- const frame=road?'<circle r="10"/>':'<rect x="-13" y="-13" width="26" height="26" rx="4"/>'
- const radius=road?10:13
- return `<g transform="scale(${s})"><g transform="translate(0 2)" fill="#14111a" stroke="#0d0e15" stroke-width="2">${frame}</g><image x="${-radius}" y="${-radius}" width="${radius*2}" height="${radius*2}" clip-path="url(#${road?'disc':'box'})" href="${ART[k+p]}"/><g fill="none" stroke="#fff2ca" stroke-width="1.2">${frame}</g></g>`
-
+ const size=k==='road'?22:28
+ return `<g class="piece" transform="scale(${s*size/100}) translate(-50 -50)">${badge(p,k)}</g>`
+}
+function placeName(k,i){
+ const cells=k==='road'?GEO.E[i].hexes:k==='hex'?[i]:GEO.V[i].hexes
+ const {x,y}=spot(k,i)
+ return (title[k]||'Посох')+' · '+(y<-60?'север':y>60?'юг':'центр')+(x<-60?' слева':x>60?' справа':'')+' · '+cells.map(h=>TER[G.hexes[h].res]+' '+(G.hexes[h].num||'')).join(', ')
 }
 function number(n){
- return `<g transform="translate(0 22)" fill="${n===6||n===8?'#b13327':'#37241a'}"><circle cy="2" r="16" fill="#331e17a0"/><circle r="15.7" fill="url(#chip)" stroke="#99683d" stroke-width="1.1"/><circle r="13.6" fill="none" stroke="#cca569" stroke-width=".6"/><text text-anchor="middle" y="4" font-family="Georgia,serif" font-size="18" font-weight="bold">${n}</text>${idx(PIPS(n),i=>`<circle r="1.15" cx="${(i-(PIPS(n)-1)/2)*3.25}" cy="8.5"/>`)}</g>`
+ return `<g transform="translate(0 22)" fill="${[5,6,8,9].includes(n)?'#b13327':'#37241a'}"><circle cy="2" r="16" fill="#331e17a0"/><circle r="15.7" fill="url(#chip)" stroke="#99683d" stroke-width="1.1"/><circle r="13.6" fill="none" stroke="#cca569" stroke-width=".6"/><text text-anchor="middle" y="4" font-family="Georgia,serif" font-size="18" font-weight="bold">${n}</text>${idx(PIPS(n),i=>`<circle r="1.15" cx="${(i-(PIPS(n)-1)/2)*3.25}" cy="8.5"/>`)}</g>`
 }
 function board(){
  let {H,V,E}=GEO
@@ -46,17 +48,17 @@ function board(){
  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>`
  const port=G.ports.map(({e,type},i)=>{
  const m=mid(e),h=H[E[e].hexes[0]],x=m.x+(m.x-h.x)*.94,y=m.y+(m.y-h.y)*.94
- return `<g ${hit('port '+i,'Порт')}${edgeLine(e,'#e6bb6a',3,1)}<g transform="${P(x,y)}"><polygon points="${hex(33)}" fill="#16344a" stroke="#c3a36e" stroke-width="1.4"/><g transform="scale(.545)" clip-path="url(#hex)"><use href="#landport"/></g><rect x="-22" y="7" width="44" height="17" rx="7" fill="#102334" stroke="#d9bb84" stroke-width=".8"/>${type==='any'?'':`<image x="-20" y="8" height="15" width="15" href="${ART[type]}" preserveAspectRatio="xMidYMin slice"/>`}<text x="${type==='any'?0:7}" y="20" fill="#ffebbe" font-size="13" font-weight="bold" text-anchor="middle">${type==='any'?3:2}:1</text></g></g>`
+ return `<g ${hit('port '+i,'Порт '+(type==='any'?'3 к 1':RN[type]+' 2 к 1'))}${edgeLine(e,'#e6bb6a',3,1)}<g transform="${P(x,y)}"><polygon points="${hex(33)}" fill="#16344a" stroke="#c3a36e" stroke-width="1.4"/><g transform="scale(.545)" clip-path="url(#hex)"><use href="#landport"/></g><rect x="-22" y="7" width="44" height="17" rx="7" fill="#102334" stroke="#d9bb84" stroke-width=".8"/>${type==='any'?'':`<image x="-20" y="8" height="15" width="15" href="${ART[type]}" preserveAspectRatio="xMidYMin slice"/>`}<text x="${type==='any'?0:7}" y="20" fill="#ffebbe" font-size="13" font-weight="bold" text-anchor="middle">${type==='any'?3:2}:1</text></g></g>`
  }).join('')
  let {k,ids}=choices()
  let field=H.map(({x,y},i)=>{
  let {res,num}=G.hexes[i],active=light.includes(i),hot=G.lit.includes(i)&&G.robber!==i
- return `<g transform="${P(x,y)}" ${hit('hex '+i,TER[res]+' '+(num||''))}<polygon points="${hex()}" fill="#61412d" transform="translate(0 3)"/><use href="#land${res}" clip-path="url(#hex)" style="filter:saturate(1.14) brightness(1.08)"/><polygon points="${hex(58.5)}" fill="${active||hot?'#fff09523':'transparent'}" stroke="${active||hot?'#ffdd73':'#ecd397'}" stroke-width="${active||hot?3:1.3}"/><polygon points="${hex(56)}" fill="none" stroke="${active||hot?'#fffcd1':'#2a1c2040'}" stroke-width="1"/>${active?`<polygon points="${hex(53)}" fill="none" stroke="#fffaac" stroke-width="2.8" stroke-dasharray="7 4"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="3s" repeatCount="indefinite"/></polygon>`:''}${num?number(num):''}${G.robber===i?`<g transform="translate(${num?0:13} ${num?22:17})"><circle r="16" stroke="#f0c372" stroke-width="1.5" fill="#261836"/><path d="M0 -1v12m-4-11 4 5 4-5" fill="none" stroke="#f1c36e" stroke-width="2"/><circle cy="-5" r="6" fill="url(#orb)" stroke="#ebc992"/></g>`:''}</g>`
+ return `<g transform="${P(x,y)}" ${hit('hex '+i,TER[res]+' '+(num||'')+(G.robber===i?' · Посох, добыча закрыта':''))}<polygon points="${hex()}" fill="#61412d" transform="translate(0 3)"/><use href="#land${res}" clip-path="url(#hex)" style="filter:saturate(1.14) brightness(1.08)"/><polygon points="${hex(58.5)}" fill="${active||hot?'#fff09523':'transparent'}" stroke="${active||hot?'#ffdd73':'#ecd397'}" stroke-width="${active||hot?3:1.3}"/><polygon points="${hex(56)}" fill="none" stroke="${active||hot?'#fffcd1':'#2a1c2040'}" stroke-width="1"/>${active?`<polygon points="${hex(53)}" fill="none" stroke="#fffaac" stroke-width="2.8" stroke-dasharray="7 4"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="3s" repeatCount="indefinite"/></polygon>`:''}${num?number(num):''}${G.robber===i?`<g transform="translate(${num?0:13} ${num?22:17})"><circle r="16" stroke="#f0c372" stroke-width="1.5" fill="#261836"/><path d="M0 -1v12m-4-11 4 5 4-5" fill="none" stroke="#f1c36e" stroke-width="2"/><circle cy="-5" r="6" fill="url(#orb)" stroke="#ebc992"/></g>`:''}</g>`
  }).join('')
- let tokens=G.roads.map((p,i)=>p===null?'':`<g ${hit('edge '+i,'Разведчик')}${edgeLine(i,'#261d21',7)}${edgeLine(i,colors[p],4)}<g transform="${at('road',i)}">${piece(p,'road')}</g></g>`).join('')+G.verts.map((b,i)=>!b?'':`<g transform="${at('v',i)}" ${hit('vert '+i,b.f?'Крепость':'Лагерь')}${piece(b.p,b.f?'fort':'camp')}</g>`).join('')
+ let tokens=G.roads.map((p,i)=>p===null?'':`<g ${hit('edge '+i,nm(p)+' · '+placeName('road',i))}${edgeLine(i,'#261d21',7)}${edgeLine(i,colors[p],4)}<g transform="${at('road',i)}">${piece(p,'road')}</g></g>`).join('')+G.verts.map((b,i)=>!b?'':`<g transform="${at('v',i)}" ${hit('vert '+i,nm(b.p)+' · '+placeName(b.f?'fort':'camp',i))}${piece(b.p,b.f?'fort':'camp')}</g>`).join('')
  const target=(id,focus)=>{
- const big=focus||ids.length<6,r=big?14:7
- return `<g transform="${at(k,id)}" class="mark" role="button" aria-label="Выбрать ${id+1}" data-do="place ${k} ${id}"><circle r="${Math.max(13,r+4)}" fill="transparent"/>${big?`<circle r="${r+3}" fill="none" stroke="#ffdf78" stroke-width="2"><animate attributeName="r" values="16;23;16" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite"/></circle>`:''}<circle r="${r}" fill="${focus?'#fed679':'#0d2434de'}" stroke="${focus?'white':'#ffe8a4'}" stroke-width="1.8"/><path d="M-4 0h8M0-4v8" stroke="${focus?'#3c2917':'#ffe5aa'}" stroke-width="1.8"/></g>`
+ const big=focus||ids.length<6,r=big?15:10
+ return `<g transform="${at(k,id)}" class="mark" tabindex="0" role="button" aria-label="${placeName(k,id)}" data-do="place ${k} ${id}"><circle r="${k==='hex'?35:k==='road'?24:28}" fill="transparent"/>${big?`<circle r="${r+3}" fill="none" stroke="#ffdf78" stroke-width="2"><animate attributeName="r" values="16;23;16" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite"/></circle>`:''}<circle r="${r}" fill="${focus?'#fed679':'#0d2434de'}" stroke="${focus?'white':'#ffe8a4'}" stroke-width="1.8"/><path d="M-4 0h8M0-4v8" stroke="${focus?'#3c2917':'#ffe5aa'}" stroke-width="1.8"/></g>`
  }
  let marks=ids.map(i=>target(i,i===focusId)).join('')
  if(ghost){let {k:kind,i}=ghost;marks+=`<g pointer-events="none" transform="${at(kind,i)}"><circle r="21" fill="#ffe88a80" stroke="#ffeb86" stroke-width="2" stroke-dasharray="4 3"/>${kind==='hex'?'':piece(G.cur,kind,1.2)}</g>`}
@@ -66,9 +68,22 @@ function board(){
 let scale=1,dx=0,dy=0,drag=null,dragged=false
 function transform(){
  const m=$('map'),x=m.clientWidth*(scale-1)/2,y=m.clientHeight*(scale-1)/2
- dx=Math.min(x,Math.max(-x,dx));dy=Math.min(y,Math.max(-y,dy));m.style.transform=`translate(${dx}px,${dy}px) scale(${scale})`
+ dx=Math.min(x,Math.max(-x,dx));dy=Math.min(y,Math.max(-y,dy));m.style.touchAction=scale>1?'none':'pan-y pinch-zoom';m.style.transform=`translate(${dx}px,${dy}px) scale(${scale})`
 }
 $('map').onpointerdown=e=>{dragged=false;if(scale>1)drag=[e.clientX,e.clientY,dx,dy]}
 window.addEventListener('pointermove',e=>{if(!drag)return;const x=e.clientX-drag[0],y=e.clientY-drag[1];if(Math.hypot(x,y)>5)dragged=true;if(dragged){dx=drag[2]+x;dy=drag[3]+y;transform()}})
 window.addEventListener('pointerup',()=>drag=null)
 window.addEventListener('pointercancel',()=>drag=null)
+
+$('map').addEventListener('keydown',e=>{
+ const el=e.target.closest('[data-do]')
+ if(!el)return
+ if(['Enter',' '].includes(e.key)){
+  e.preventDefault();command(el.dataset.do)
+  if(!$('popup').open&&!el.isConnected)($('map').querySelector('.mark')||$('panel').querySelector('button:not(:disabled)'))?.focus()
+ }
+ if(!e.key.startsWith('Arrow'))return
+ const all=[...$('map').querySelectorAll(el.classList.contains('mark')?'.mark':'.hit')]
+ const delta=['ArrowUp','ArrowLeft'].includes(e.key)?-1:1
+ e.preventDefault();all[(all.indexOf(el)+delta+all.length)%all.length]?.focus()
+})

@@ -21,6 +21,35 @@ const tests=()=>{
   exercise(j);inventory()
   assert.ok([()=>build('road',27),()=>build('fort',9),()=>moveRobber(6)][j]());inventory()
  }
+ const starters=new Set()
+ for(let i=0;i<36;i++){
+  initial(4);starters.add(G.cur)
+  const order=G.order.slice()
+  assert.equal(new Set(order).size,4)
+  assert.equal(setupCamp(GEO.E[G.ports[0].e].a),false)
+  while(G.stage.startsWith('setup')){
+   if(firstPlacement())assert.ok(validCamps(G.cur).every(v=>!portVertex(v)))
+   assert.ok(botStep())
+  }
+  const pos=G.robber
+  for(const p of order){
+   assert.equal(G.cur,p);assert.ok(roll([3,4]))
+   assert.equal(G.stage,'main');assert.equal(G.robber,pos);assert.ok(endTurn())
+  }
+  assert.equal(G.cur,order[0]);roll([4,3]);assert.equal(G.stage,'robber')
+ }
+ assert.equal(starters.size,4)
+ position();G.turnNo=1;roll([3,4]);assert.equal(G.stage,'discard')
+ discard(0,botDiscardPick(0,G.discardQ[0].n));assert.equal(G.stage,'main');inventory()
+ exercise(0);endTurn();assert.equal(G.cur,2)
+ assert.equal(cardCount(24),'24 карты');assert.equal(cardCount(11),'11 карт')
+ position();G.stage='main';pay(1,{...G.players[1].res});hands(1,[0,3,0,0,0])
+ const proposed=tradeSuggestion(1)
+ assert.ok(proposed&&botAccepts(1,{[proposed.give]:1},{[proposed.get]:1}))
+ position();G.stage='main';take(0,'gold',G.bank.gold-1)
+ produce(8);assert.match(G.log[0],/не хватает/);inventory()
+ position();G.cur=1;steal(2,true)
+ assert.ok(!G.log[0].includes('Ресурс'));inventory()
  let completed=0
  for(let j=0;j<150;j++){
   initial(2+j%3);G.players[0].bot=true

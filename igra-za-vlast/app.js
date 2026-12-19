@@ -1,25 +1,31 @@
 
 let mode='lesson',step=0,tool='',focusId=null,light=[],ghost=null,editing=false,brush='camp',paint=0,terrain='wood',digit=6,portType='any',guideTab='Основы',saved={},undoStack=[],redoStack=[],busy=false,timer=null,toastTimer,plan=null,discardSet=zero(),speed=400,selectedTopic='',comparison=null,mem=true
 const key='talun-school-mac-2'
-const me=()=>G.players[G.cur],player=()=>G.players[mode==='sand'?G.cur:0],guided=()=>mode==='lesson'&&step<7
+const me=()=>G.players[G.cur],player=()=>G.players[mode==='sand'?inTurn():0],guided=()=>mode==='lesson'&&step<7
 const inTurn=()=>G.stage==='discard'?G.discardQ[0].p:G.cur
 const robot=()=>G.stage!=='over'&&G.players[inTurn()].bot
 const state=()=>clone({G,step,editing,paint,comparison})
 function persist(){
  saved[mode]=state()
- try{localStorage.setItem(key,JSON.stringify({mode,saved,speed}))}catch{mem=false}
+ try{localStorage.setItem(key,JSON.stringify({mode,saved,speed}));mem=true}catch{mem=false}
 }
 function clearSelection(){
+ $('confirmPlace').hidden=true
  light=[];ghost=null;focusId=null;tool='';discardSet=zero();plan=null;$('answer').hidden=true
 }
 function restore(a){GEO=GEO||buildGeo();({G,step,editing,paint,comparison}=clone(a));clearSelection()}
 function checkpoint(){
  undoStack.push(state());if(undoStack.length>100)undoStack.shift();redoStack=[]
 }
+function lockHistory(){undoStack=[];redoStack=[]}
 function change(fn){
  const old=state()
  if(fn()===false){restore(old);notify('Сейчас так сделать нельзя. Проверьте условия действия.');render();return}
- undoStack.push(old);if(undoStack.length>100)undoStack.shift();redoStack=[]
+ const g=old.G
+ const boundary=robot()||g.turnNo!==G.turnNo||g.deck.length!==G.deck.length||g.stage==='discard'||
+  g.stage==='steal'||g.stage==='robber'||G.stage==='over'||g.rolls.some((n,i)=>n!==G.rolls[i])
+ if(mode==='match'&&boundary)lockHistory()
+ else{undoStack.push(old);if(undoStack.length>100)undoStack.shift();redoStack=[]}
  clearSelection();$('popup').close();render()
 }
 function notify(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').className='show';toastTimer=setTimeout(()=>$('toast').className='',3500)}
@@ -46,10 +52,10 @@ function switchMode(m){
  loadMode(m)
 }
 function matchMenu(){
- show('Партия с соперниками',`<p>Вы играете жёлтыми. Сначала каждый ставит два лагеря с разведчиками. Цель - собрать 100 тысяч воинов. Компьютер играет за остальные цвета.</p>${saved.match?button('Продолжить партию','resume match','primary full')+'<p class="small">Новая партия заменит текущее сохранение в этом режиме.</p>':''}<div class="stack">${[2,3,4].map(n=>button('Новая партия · '+n+' игрока','fresh match '+n,'option')).join('')}</div><hr class="divider">${button('Как проходит расстановка','read setup','link')}`)
+ show('Партия с соперниками',`<p>Вы играете жёлтыми. Порядок ходов случайный. Сначала каждый ставит два лагеря с разведчиками. Цель - собрать 100 тысяч воинов. Первый лагерь и разведчика нельзя ставить у порта. Броски, покупки карт, перенос Посоха и завершённые ходы отменить нельзя.</p>${saved.match&&saved.match.G.stage!=='over'?button('Продолжить партию','resume match','primary full')+'<p class="small">Новая партия заменит текущее сохранение в этом режиме.</p>':''}<div class="stack">${[2,3,4].map(n=>button('Новая партия · '+n+' игрока','fresh match '+n,'option')).join('')}</div><hr class="divider">${button('Как проходит расстановка','read setup','link')}`)
 }
 function sandMenu(){
- show('Свободная песочница',`<p>Поставьте знакомую позицию, настройте руки игроков и проверьте свой ход. В этом режиме вы управляете всеми цветами. Доступны отмена и возврат к сохранённой позиции.</p><div class="stack">${button('Продолжить','close','primary')}${button('Самостоятельная практика','practice')}${button('Настроить позицию','edit')}${button('Сохранить точку разбора','anchor')}${button('Вернуться к точке разбора','return','btn',!saved.anchor)}${button('Учебный пример','example')}${button('Убрать постройки и ресурсы','blank')}${button('Перенести сюда текущую партию','copy match','btn',!saved.match)}${button('Перенести сюда позицию урока','copy lesson','btn',!saved.lesson)}</div>`)
+ show('Свободная песочница',`<p>Поставьте знакомую позицию, настройте руки игроков и проверьте свой ход. Вы управляете всеми цветами и видите все карты. Обмен проводите по договорённости. Доступны отмена и возврат к сохранённой позиции.</p><div class="stack">${button('Продолжить','close','primary')}${button('Самостоятельная практика','practice')}${button('Настроить позицию','edit')}${button('Сохранить точку разбора','anchor')}${button('Вернуться к точке разбора','return','btn',!saved.anchor)}${button('Расстановка с нуля','setupMenu')}${button('Учебный пример','example')}${button('Убрать постройки и ресурсы','blank')}${button('Перенести сюда текущую партию','copy match','btn',!saved.match)}${button('Перенести сюда позицию урока','copy lesson','btn',!saved.lesson)}</div>`)
 }
 function contents(){
  show('Уроки за столом',`${button(icon("target")+" Самостоятельная практика","practice","primary full")}<p>Можно пройти по порядку или сразу попробовать отдельный ход. В каждом упражнении стол уже подготовлен.</p><div class="stack">${topics.map((t,i)=>button(`<b>0${i+1}</b><span>${t}</span>`,'jump '+i,'option'+(i===step?' active':'')).replace('option active','option active')).join('')}</div>`)
@@ -70,12 +76,12 @@ function jump(i){
 }
 function guide(t=guideTab){
  guideTab=t
- show('Справочник',`<div class="row wrap">${Object.keys(tabs).map(s=>button(s,'tab '+Object.keys(tabs).indexOf(s),'choice '+(s===t?'active':''))).join('')}</div><p class="small">Выберите тему или карту. Пока открыт справочник, партия стоит на паузе.</p><div class="${t==='Основы'?'stack':'grid'}">${tabs[t].map(k=>t==='Основы'?button(icon('book')+title[k],'article '+k,'option'):button(`<img loading="lazy" src="${ART[pic(k)]}" class="${pic(k).startsWith('t')?'land':''}">${title[k]}`,'article '+k,'tile')).join('')}</div>`)
+ show('Справочник',`<div class="row wrap">${Object.keys(tabs).map(s=>button(s,'tab '+Object.keys(tabs).indexOf(s),'choice '+(s===t?'active':''))).join('')}</div><p class="small">Выберите тему или карту. Пока открыт справочник, партия стоит на паузе.</p><div class="${t==='Основы'?'stack':'grid'}">${tabs[t].map(k=>t==='Основы'?button(icon('book')+title[k],'article '+k,'option'):button(`${emblems[k]?token(0,k):`<img loading="lazy" src="${ART[pic(k)]}" class="${pic(k).startsWith('t')?'land':''}">`}${title[k]}`,'article '+k,'tile')).join('')}</div>`)
 }
 function detail(k,back=false,extra=''){
  const art=pic(k),withPic=ART[art],r=kind(k)
- show(title[k],`<div class="${withPic?'detail':''}">${withPic?`<img class="card ${art.startsWith('t')?'land':''}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
- ${k==='about'?'<p>Неофициальный учебный проект по настольной игре ЛАС ИГРАС. Для стола и карт использованы фотографии компонентов игры.</p><a href="https://cdn2.static1-sima-land.com/share/36493.pdf" target="_blank" rel="noreferrer">Буклет издателя ↗</a>':''}
+ show(title[k],`<div class="${withPic?'detail':''}">${emblems[k]?token(0,k):withPic?`<img class="card ${art.startsWith('t')?'land':''}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
+ ${k==='about'?'<p>Неофициальный учебный проект по настольной игре ЛАС ИГРАС. Земли и карты взяты с фотографий компонентов. Жетоны перерисованы по образцам из коробки.</p><a href="https://cdn2.static1-sima-land.com/share/36493.pdf" target="_blank" rel="noreferrer">Буклет издателя ↗</a>':''}
  <div class="row wrap">${RES.includes(k)||k==='desert'?button('Показать на поле','locate '+k,'link'):''}${button('К столу','close','btn')}</div></div></div>${back?'<hr class="divider">'+button('← Все темы раздела','guide','link'):''}`)
 }
 function choices(){
@@ -134,7 +140,7 @@ function resource(k,n,label,action){
 }
 function rack(){
  let p=player(),r=p.res
- return `<div class="rackDice" style="text-align:center">${dice(G.dice||[3,5])}<small>${G.dice?'Выпало '+(G.dice[0]+G.dice[1]):G.stage.startsWith('setup')?'Расстановка':'Два кубика'}</small></div><div class="split"></div><div class="hand">${RES.map(k=>resource(k,r[k],RN[k],'read '+k)).join('')}</div><div class="split"></div>${resource('back',p.cards.length,'Магия','cards')}`
+ return `<div class="rackDice" style="text-align:center">${G.dice?dice(G.dice):'<div class="waiting">'+icon("die")+'</div>'}<small>${G.dice?'Выпало '+(G.dice[0]+G.dice[1]):G.stage.startsWith('setup')?'Расстановка':'Два кубика'}</small></div><div class="split"></div><div class="hand">${RES.map(k=>resource(k,r[k],RN[k],'read '+k)).join('')}</div><div class="split"></div>${resource('back',p.cards.length,'Магия','cards')}`
 }
 function tutor(){return `<div class="tutor"><div class="portrait" style="background-image:url(${ART.mage0})"></div><div><div class="eyebrow">Наставник</div><h3>Оливер Великий</h3></div></div>`}
 const promptBtn=()=>`<div class="action">${button(icon('eye')+'Показать ход','hint','btn')}${button('Почему так?','why','btn')}</div>`
@@ -147,31 +153,32 @@ function lessonPanel(){
  <div class="task"><div class="row">${icon('target')}<span class="eyebrow">Ваше задание</span></div>${lessons[step][1]}</div>
  ${act?button(icon(step===0?'die':step===3?'trade':'star')+cta,'lesson '+act,'primary full'):''}${promptBtn()}${button(icon('book')+'Правило · '+title[['turn','road','camp','trade','fort','card','seven','goal'][step]],'read '+['turn','road','camp','trade','fort','card','seven','goal'][step],'link')}${step?`<div class="small">${esc(G.log[0])}</div>`:''}<hr class="divider">${button(icon('target')+'Самостоятельная практика','practice','link')}`
 }
-const option=(k,act,note,off=false)=>button(`<img src="${ART[pic(k)]}" alt=""><span><strong>${title[k]}</strong><small>${note}</small></span>`,act,'option',off)
+const option=(k,act,note,off=false)=>button(`${k==="card"?'<img src="'+ART.back+'" alt="">':token(G.cur,k)}<span><strong>${title[k]}</strong><small>${note}</small></span>`,act,'option',off)
 function gamePanel(){
  const s=G.stage,playerId=inTurn(),p=G.players[playerId]
  let label=mode==='sand'?'Песочница':mode==='lesson'?'Урок 8 из 8':'Партия'
  let a=`<div class="spread"><div class="eyebrow">${label} · ${G.turnNo?'Ход '+G.turnNo:'Старт'}</div>${sq('gear',mode==='sand'?'sandmenu':mode==='lesson'?'contents':'matchmenu','Настройки режима')}</div>`
  if(s==='over')return a+`<h1>${nm(G.winner)} победили</h1><p>Армия собрала ${score(G.winner,true)*10} тысяч воинов.</p>`+button('Итоги партии','scores','primary full')+button('Играть заново','matchmenu','btn full')+(mode==='sand'?button('Редактор','edit','btn full'):'')
- if(robot())return a+`<h1>Ходят ${nm(playerId).toLowerCase()}</h1><p>${esc(G.log[0])}</p>`+button('Ускорить ход','fast','btn')
+ if(robot())return a+`<h1>Ходят ${nm(playerId).toLowerCase()}</h1><p>${esc(G.log[0])}</p>`+button(speed===45?'Вернуть обычную скорость':'Ускорить ход','fast','btn')
  if(s==='discard'||s==='steal')return a+(s==='discard'?discardPanel():`<h2>У кого взять карту?</h2><div class="stack">${G.victims.map(i=>button(medal(i)+nm(i),'steal '+i)).join('')}</div>`)
  let [heading,desc]=({
- setupCamp:[G.setupI>=G.players.length?'Второй лагерь':'Первый лагерь','Поставьте лагерь на перекрёсток. Три соседние земли дают больше возможностей.'],
+ setupCamp:[G.setupI>=G.players.length?'Второй лагерь':'Первый лагерь',firstPlacement()?'Выберите перекрёсток вдали от порта. Сравните числа на трёх соседних землях.':'Теперь можно занять порт. Соседние земли сразу дадут вам стартовые ресурсы.'],
  setupRoad:['Разведчик','Выберите грань от нового лагеря. Подумайте, куда пойдёте дальше.'],
  preRoll:['Бросок кубиков','Сумма кубиков укажет, какие земли дают ресурсы всем игрокам.'],
  robber:['Перенесите Посох','Выберите другую землю. Соседям станет сложнее добывать ресурсы.'],
  freeRoads:['Порталы','Бесплатных разведчиков осталось: '+G.freeRoads+'. Выберите грань.'],
  main:[tool?title[tool]:'Ваш ход',tool?'Выберите отмеченное место на поле.':G.log[0]]})[s]
- a+=`<h2 style="margin:12px 0">${heading}</h2><div class="row">${medal(G.cur)}<strong>${nm(G.cur)}</strong><b>${score(G.cur,true)*10} / 100 тыс.</b></div><p style="font-size:14px">${esc(desc)}</p>`
+ a+=`<h2 class="phaseName">${heading}</h2><div class="row activePlayer">${medal(G.cur)}<strong>${nm(G.cur)}</strong><b>${score(G.cur,true)*10} / 100 тыс.</b></div><p style="font-size:14px">${esc(desc)}</p>`
  if(s==='preRoll')a+=button(icon('die')+'Бросить кубики','roll','primary full')
+ if(s==='freeRoads')a+=button('Завершить расстановку','finishPaths','btn full')
  if(s==='main'&&!tool){
- a+=`<div class="stack">${['road','camp','fort','card'].map(k=>{
+ a+=`<div class="buildList stack">${['road','camp','fort','card'].map(k=>{
  const xs=missing(k),possible=k==='card'?G.deck.length:({road:validRoads,camp:validCamps,fort:validForts})[k](G.cur).length
  return option(k,'build '+k,!possible?k==='card'?'Колода пуста':'Нет доступного места':xs?'Нужно ещё: '+xs:PRICE(k),!possible||!!xs)
- }).join('')}</div><div class="action">${button(icon('trade')+'Обмен','trade')}${button('Магия · '+p.cards.length,'cards')}</div>${button('Завершить ход'+icon('next'),'end','primary full')}`
+ }).join('')}</div><div class="action">${button(icon('trade')+'Обмен','trade')}${button('Магия · '+p.cards.length,'cards')}</div>${button('Завершить ход'+icon('next'),'end','primary full endTurn')}`
  }
  if(tool)a+=button('Отменить выбор','cancel','btn full')
- if(s==='preRoll'&&p.cards.some(c=>c.t==='mage'))a+=button('Магия до броска','cards','link full')
+ if(s==='preRoll'&&p.cards.some((c,i)=>c.t==='mage'&&canPlay(G.cur,i)))a+=button('Магия до броска','cards','link full')
  if(mode==='sand'&&s==='preRoll')a+=button('Задать результат','force','link full')
  a+=promptBtn()
  if(comparison&&undoStack.length&&comparison.turn===G.turnNo)a+=button('Разбор прошлого хода','review','link full')
@@ -179,25 +186,38 @@ function gamePanel(){
  if(mode==='lesson')a+=button('Вернуться к урокам','contents','link full')
  return a
 }
-function render(){
- clearTimeout(timer);persist()
+function render(save=true){
+ clearTimeout(timer)
+ if(G.stolen&&!G.stolen.shown){
+  const {from,to,r}=G.stolen
+  if(mode==='sand'||!G.players[from].bot||!G.players[to].bot)notify(nm(to)+' забирают у команды «'+nm(from)+'» карту «'+RN[r]+'».')
+  G.stolen.shown=true
+ }
+ if(save)persist()
  $('modes').innerHTML=[['lesson','learn','Обучение'],['match','play','Партия'],['sand','sand','Песочница'],['guide','book','Справочник']].map(([k,j,t])=>button(icon(j)+t,'mode '+k,k===mode?'active':'')).join('')
  $('global').innerHTML=sq('log','log','История ходов')+sq('help','help','Как пользоваться')
  $('tools').innerHTML=sq('undo','undo','Отменить ход',!undoStack.length)+sq('redo','redo','Вернуть ход',!redoStack.length)
  $('zoom').innerHTML=sq('plus','zoom 1','Приблизить')+sq('fit','zoom 0','По размеру окна')+sq('minus','zoom -1','Отдалить')
- $('scores').innerHTML=G.players.map((p,i)=>button(`${medal(i)}${i===0&&mode!=='sand'?'<span class="who">Вы</span>':''}<strong>${score(i,!p.bot||G.stage==='over')*10}</strong>`,'scores','score '+(i===G.cur?'on':''),false,p.name+', армия в тысячах')).join('')
+ $('scores').innerHTML=(G.order||G.players.map((_,i)=>i)).map(i=>button(`${medal(i)}${i===0&&mode!=='sand'?'<span class="who">Вы</span>':''}<strong>${score(i,!G.players[i].bot||G.stage==='over')*10}</strong>`,'scores','score '+(i===G.cur?'on':''),false,nm(i)+', армия в тысячах')).join('')
  $('status').textContent=editing?'Расстановка':guided()?'Учебный стол':G.turnNo?'Ход '+G.turnNo:'Начало партии'
  $('rack').innerHTML=rack()
  $('panel').innerHTML=editing?editorPanel():G.drill!=null?drillPanel():guided()&&G.stage!=='steal'?lessonPanel():gamePanel()
  if(guided()&&step===0&&!light.length)light=[12]
+ const panelKey=[mode,step,G.stage,inTurn(),editing,tool,G.drill,!!G.review].join('-')
+ if($('panel').dataset.view!==panelKey){$('panel').scrollTop=0;$('panel').dataset.view=panelKey}
  board()
  if(robot()&&!editing)schedule()
 }
 function schedule(){
  timer=setTimeout(()=>{
- if($('popup').open||!$('answer').hidden){schedule();return}
+ if($('popup').open){schedule();return}
  if(!robot()||editing)return
- botStep();clearSelection();render()
+ const visible=!$('answer').hidden
+ botStep()
+ if(mode==='match')lockHistory()
+ clearSelection()
+ if(visible&&robot())$('answer').hidden=false
+ render()
  },speed)
 }
 function missing(k){
@@ -206,27 +226,42 @@ function missing(k){
 
 
 function trade(){
+ const offers=G.players.map((pl,i)=>{
+  const offer=tradeSuggestion(i)
+  return offer?button(pl.name+' предлагают '+RL[offer.get]+' за '+RL[offer.give],'offer '+i,'option'):''
+ }).join('')
  const opts=RES.map(r=>`<option value="${r}">${RN[r]}</option>`).join('')
- show('Обмен',`<div class="stack"><label>С кем</label><select id="partner"><option value="-1">Резерв или порт</option>${G.players.map((p,i)=>i===G.cur?'':`<option value="${i}">${p.name}</option>`).join('')}</select><label>Отдаю</label><div class="row"><select id="give">${opts}</select><select id="count">${idx(5,i=>`<option>${i+1}</option>`)}</select></div><label>Получаю одну карту</label><select id="get">${opts}</select><div id="deal"></div></div>`)
- $('give').value=RES.slice().sort((a,b)=>me().res[b]/rate(G.cur,b)-me().res[a]/rate(G.cur,a))[0];$('get').value=RES.find(r=>r!==$('give').value)
- for(let id of ['partner','give','get','count'])$(id).onchange=deal
+ const amounts=(side,r,max)=>`<select id="${side}-${r}" aria-label="${side==='give'?'Отдаю':'Получаю'} · ${RN[r]}">${idx(max+1,i=>'<option>'+i+'</option>')}</select>`
+ show('Обмен',`<div class="stack">${offers?'<b>Предложения соперников</b>'+offers:''}<label for="partner">С кем</label><select id="partner"><option value="-1">Резерв или порт</option>${G.players.map((p,i)=>i===G.cur?'':`<option value="${i}">${p.name}</option>`).join('')}</select>
+ <div id="bankDeal"><label for="give">Отдаю</label><select id="give">${opts}</select><label for="get">Получаю</label><select id="get">${opts}</select></div>
+ <div id="basket" hidden><div class="tradeGrid"><b>Ресурс</b><b>Отдаю</b><b>Получаю</b>${RES.map(r=>'<span>'+RN[r]+'</span>'+amounts('give',r,me().res[r])+amounts('get',r,25)).join('')}</div></div><div id="deal"></div></div>`)
+ $('give').value=RES.slice().sort((a,b)=>me().res[b]/rate(G.cur,b)-me().res[a]/rate(G.cur,a))[0]
+ $('get').value=RES.find(r=>r!==$('give').value)
+ $('popup').querySelectorAll('select').forEach(el=>el.onchange=deal)
  deal()
 }
+const basket=side=>Object.fromEntries(RES.map(r=>[r,+$(side+'-'+r).value]))
 function deal(){
- const p=+$('partner').value,g=$('give').value,r=$('get').value,k=p===-1?rate(G.cur,g):+$('count').value
- $('count').disabled=p===-1;$('count').value=k
- const why=g===r?'Нужны разные ресурсы.':me().res[g]<k?'Не хватает карт.':p<0&&!G.bank[r]?'В резерве нет этого ресурса.':''
- $('deal').innerHTML=`<p>У вас ${me().res[g]} × ${RL[g]}. Курс ${k} : 1. ${why}</p>`+button(p<0?'Обменять':'Предложить обмен',`deal ${p} ${g} ${k} ${r}`,'primary',!!why)
+ const p=+$('partner').value,g=$('give').value,r=$('get').value,k=rate(G.cur,g)
+ $('bankDeal').hidden=p>=0;$('basket').hidden=p<0
+ if(p>=0){
+  const offer=basket('give'),want=basket('get')
+  const why=RES.some(r=>offer[r]&&want[r])?'Выберите разные ресурсы для обмена.':!sum(offer)||!sum(want)?'Укажите количество карт с обеих сторон.':!G.players[p].bot&&!has(p,want)?'У партнёра не хватает ресурсов.':''
+  $('deal').innerHTML=`<p>${why||'Отдаёте '+fmt(offer)+'. Получаете '+fmt(want)+'.'}</p>`+button(G.players[p].bot?'Предложить обмен':'Подтвердить обмен за оба цвета','swap '+p,'primary',!!why)
+  return
+ }
+ const why=g===r?'Нужны разные ресурсы.':me().res[g]<k?'Не хватает карт.':!G.bank[r]?'В резерве нет этого ресурса.':''
+ $('deal').innerHTML=`<p>У вас ${me().res[g]} × ${RL[g]}. Курс ${k} : 1. ${why}</p>`+button('Обменять',`bank ${g} ${r}`,'primary',!!why)
 }
 function cards(){
  const ps=player()
- show('Карты магии',`<p>В колоде осталось ${G.deck.length}. Сыграно магов за ваш цвет - ${ps.mages}.</p><div class="grid">${ps.cards.map((c,i)=>button(`<img src="${ART[face(c)]}">${title[face(c)]}<small>${c.t==='relic'?'+10 тысяч':c.turn>=G.turnNo?'Со следующего хода':title[c.t]}</small>`,'magic '+i,'tile')).join('')}</div>${ps.cards.length?'':'<p>В руке пока нет магии. На покупку нужны кристалл, еда и золото.</p>'}${button('Все карты магии','tab 3','link')}`)
+ show('Карты магии',`<p>В колоде осталось ${G.deck.length}. Сыграно магов за ваш цвет - ${ps.mages}.</p><div class="grid">${ps.cards.map((c,i)=>button(`<img src="${ART[face(c)]}">${title[face(c)]}<small>${c.t==='relic'?'+10 тысяч':c.turn>=G.turnNo?'Со следующего хода':title[c.t]===title[face(c)]?'Заклинание':title[c.t]}</small>`,'magic '+i,'tile')).join('')}</div>${ps.cards.length?'':'<p>В руке пока нет магии. На покупку нужны кристалл, еда и золото.</p>'}${button('Все карты магии','tab 3','link')}`)
 }
 function magic(i){
  let p=player(),c=p.cards[i],k=face(c)
  const opts=RES.map(r=>`<option value="${r}">${RN[r]}</option>`).join('')
  const allow=!guided()&&!editing&&!robot()&&canPlay(G.cur,i)
- show(title[k],`<div class="detail"><img class="card" src="${ART[k]}"><div><b>${title[c.t]}</b><p>${RULE[c.t]}</p>${allow?`<div class="stack">${['market','bounty'].includes(c.t)?`<select id="r1">${opts}</select>`:''}${c.t==='bounty'?`<select id="r2">${opts}</select>`:''}${button('Сыграть карту','cast '+i,'primary')}</div>`:`<p class="small">${c.t==='relic'?'Уже учтено в силе армии.':c.turn>=G.turnNo?'Эту карту можно сыграть только в следующий свой ход.':G.cardPlayed?'Магия уже использована в этом ходу.':'Сейчас карта недоступна.'}</p>`}${button('← К руке','cards','link')}</div></div>`)
+ show(title[k],`<div class="detail"><img class="card" src="${ART[k]}"><div>${k===c.t?'':'<b>'+title[c.t]+'</b>'}<p>${RULE[c.t]}</p>${allow?`<div class="stack">${['market','bounty'].includes(c.t)?`<select id="r1">${opts}</select>`:''}${c.t==='bounty'?`<select id="r2">${opts}</select>`:''}${button('Сыграть карту','cast '+i,'primary')}</div>`:`<p class="small">${c.t==='relic'?'Уже учтено в силе армии.':c.turn>=G.turnNo?'Эту карту можно сыграть только в следующий свой ход.':G.cardPlayed?'Магия уже использована в этом ходу.':'Сейчас карта недоступна.'}</p>`}${button('← К руке','cards','link')}</div></div>`)
 }
 function discardPanel(){
  const {p,n}=G.discardQ[0],hand=G.players[p].res
@@ -285,7 +320,7 @@ function sandboxClone(m){
 }
 const yieldAt=v=>GEO.V[v].hexes.reduce((t,h)=>t+(h===G.robber?0:PIPS(G.hexes[h].num)),0)
 function yieldText(v,m=1){
- return GEO.V[v].hexes.map(i=>{const h=G.hexes[i];return `${TER[h.res]}${h.num?' '+h.num:''}${i===G.robber?' (Посох)':''}`}).join(', ')+`. Ожидаемая добыча - ${yieldAt(v)*m} карт за 36 бросков при неизменном поле и полном резерве.`
+ return GEO.V[v].hexes.map(i=>{const h=G.hexes[i];return `${TER[h.res]}${h.num?' '+h.num:''}${i===G.robber?' (Посох)':''}`}).join(', ')+`. Ожидаемая добыча - ${cardCount(yieldAt(v)*m)} за 36 бросков при неизменном поле и полном резерве.`
 }
 function explain(k,i){
  if(k==='camp'||k==='fort')return `${k==='camp'?'Лагерь приносит 10 тысяч воинов.':'Крепость добавляет 10 тысяч и удваивает добычу лагеря.'} ${yieldText(i,k==='fort'?2:1)}`
@@ -325,22 +360,33 @@ function suggestions(force){
  }
  return plans.sort((a,b)=>b.value-a.value)
 }
+const stacked=()=>matchMedia('(max-width:900px)').matches&&!matchMedia('(min-width:600px) and (max-height:540px) and (orientation:landscape)').matches
 function answer(t,actions='',head='Оливер Великий'){
+ $('confirmPlace').hidden=true
  $('answer').innerHTML=`<div class="spread"><b>${head}</b>${sq('x','hide','Скрыть ответ')}</div><p>${esc(t)}</p><div class="row wrap">${actions}</div>`;$('answer').hidden=false;$('answer').scrollTop=0
+ if(stacked())$('table').scrollIntoView({block:'start'})
+ else if(!$('answer').closest('aside').contains(document.activeElement))$('panel').scrollTop=0
 }
 function hint(index=0,force){
  if(G.review)return answer(G.review.text,button('Попробовать иначе','undo','choice'))
- if(robot())return answer('Дождитесь своего хода или откройте справочник.')
+ if(robot())return answer('Сейчас ходят соперники. Когда очередь дойдёт до вас, я подскажу ход. Чтобы остановить партию, откройте справочник.',button('Справочник','guide','choice'))
  if(editing)return answer('Укажите цвет и нажмите «После броска». Тогда я проверю доступные ходы с этой позиции.',button('Разобрать','test main','choice'))
- if(G.stage==='discard'||G.stage==='steal')return answer(RULE.seven)
+ if(G.stage==='discard'){
+  const {p,n}=G.discardQ[0],suggestion=botDiscardPick(p,n)
+  return answer('Нужно сбросить '+n+' из '+sum(G.players[p].res)+'. Я бы отдал '+fmt(suggestion)+'. Так вы сохраните больше ресурсов для ближайшей постройки. '+(firstRound()?'В первом круге Посох не двигается.':''))
+ }
+ if(G.stage==='steal')return answer('Я бы выбрал команду «'+nm(botVictim())+'». Учитываю силу армий и число карт в руках. Какой ресурс вы получите, решает случай.')
  if(G.stage==='over')return answer(RULE.goal)
+ if(force&&['camp','fort','road'].includes(force)&&(guided()||G.stage!=='main'||G.drill!=null)&&choices().k!==force){
+  return buildingAdvice(force)
+ }
  if(guided()&&[0,3,5].includes(step)){
  light=step===0?[12,6]:[];board()
  return answer([`На поле две восьмёрки. У леса стоит ваш жёлтый лагерь, у карьера - синий и красный. Вы получите дерево, они - золото. Это сработает и на чужом броске.`,null,null,'Крепость требует три золота. У вас два. Четыре камня можно обменять на недостающее золото. Если бы у вас был каменный порт, хватило бы двух.',null,'Верховный маг пригодится, чтобы закрыть сильную землю соперника. Карта, купленная сейчас, будет доступна со следующего хода.'][step])
  }
  if(G.stage==='preRoll'){
   light=GEO.V.flatMap((v,i)=>G.verts[i]?.p===G.cur?v.hexes:[]);board()
-  return answer('Я отметил ваши земли. Сначала бросьте кубики. Если Посох блокирует вашу добычу, до броска его можно перенести Верховным магом из руки.')
+  return answer('Я отметил ваши земли. Сначала бросьте кубики. '+(firstRound()?'В первом круге Посох остаётся на месте.':'Если Посох блокирует вашу добычу, до броска его можно перенести Верховным магом из руки.'))
  }
  if(!plan||force){
   plan=suggestions(force)
@@ -358,20 +404,62 @@ function hint(index=0,force){
  }
  const {i,k}=a;focusId=i;ghost=a;light=k==='hex'?[i]:k==='road'?GEO.E[i].hexes:GEO.V[i].hexes
  const ok=G.stage!=='main'||guided()||has(G.cur,COST[k])
- if(!guided()&&G.stage==='main')tool=ok?k:''
+ if(!guided()&&G.stage==='main'&&G.drill==null){
+  tool=ok?k:''
+  $('panel').innerHTML=gamePanel()
+  $('panel').scrollTop=0
+ }
  board()
  const next=plan.length>1?plan[(index+1)%plan.length]:null
  const delta=next&&next.k===k&&['camp','fort'].includes(k)?`\nДля сравнения, у другого места добыча ${yieldAt(next.i)*(k==='fort'?2:1)} за 36 бросков.`:''
  answer((ok?'':'Не хватает: '+missing(k)+'. ')+a.why+delta,(ok?button('Сделать ход',`place ${k} ${i}`,'choice'):'')+(plan.length>1?button('Другой вариант','alt '+((index+1)%plan.length),'choice'):'')+button('А дальше?','forecast','choice'),(k==='hex'?'Посох':title[k])+' · '+(index+1)+' из '+plan.length)
 }
+function constructionList(){
+ if(robot()||editing||G.stage==='over')return hint()
+ if(G.stage.startsWith('setup'))return answer('Сейчас бесплатная расстановка. '+(G.stage==='setupCamp'?'Выберите место для лагеря.':'Поставьте разведчика у своего нового лагеря.')+' '+RULE.setup,button('Показать место','hint','choice'))
+ if(!['main','preRoll'].includes(G.stage))return hint()
+ const info=Object.keys(COST).map(k=>{
+  const places=k==='card'?G.deck.length:({road:validRoads,camp:validCamps,fort:validForts})[k](G.cur).length
+  const why=!places?(k==='card'?'колода пуста':!me().left[k]?'кончились жетоны':k==='camp'?'нужно продлить путь к свободному месту':'нет места'):missing(k)?'нужно ещё '+missing(k):k==='card'?'можно купить':'можно построить'
+  return title[k]+' - '+why+'.'
+ })
+ const before=G.stage==='preRoll'
+ answer((before?'Сначала бросьте кубики. По картам в руке до броска:':'По вашей позиции:')+'\n'+info.join('\n')+(guided()?'\nЗадание урока. '+lessons[step][1]:''),button('Показать ход','hint','choice'))
+}
+function buildingAdvice(k){
+ const preview=guided()&&k==='camp'&&step<2
+ const spots=preview?[32]:({camp:validCampsMain,fort:validForts,road:validRoads})[k](G.cur)
+ const i=spots.slice().sort((a,b)=>k==='road'?0:yieldAt(b)-yieldAt(a))[0]
+ const stage=guided()?lessons[step][1]:G.stage==='preRoll'?'Сначала бросьте кубики.':'Сначала завершите текущее действие.'
+ if(i==null)return answer(stage+' '+RULE[k],button('Текущий ход','hint','choice'))
+ const note=preview?'Сначала продлите путь разведчиком. Тогда здесь можно будет получать камень, кристалл и еду. ':'Это пример для следующего действия. '
+ plan=null;ghost={k,i};focusId=null;light=k==='road'?GEO.E[i].hexes:GEO.V[i].hexes;board()
+ return answer(note+explain(k,i)+' '+stage,button('Текущий ход','hint','choice'),title[k]+' · план на будущее')
+}
 function ask(q){
  q=q.toLowerCase().replaceAll('ё','е').trim()
  if(!q)return hint()
- if(ghost&&/что будет|дальше|ответит|через|прогноз|после этого|последств/.test(q)&&!/[0-9]/.test(q))return forecast()
+ if(ghost&&!/дальше|что будет|ответит|через|прогноз|после этого|последств|почему|зачем|другой вариант|альтернатив|иначе|еще вариант|другое место|куда еще/.test(q)){
+  ghost=null;focusId=null;light=[];plan=null;board()
+ }
+ if(ghost&&plan&&/что будет|дальше|ответит|через|прогноз|после этого|последств/.test(q)&&!/[0-9]/.test(q))return forecast()
+ if(/^(привет|здравствуй|помоги|помощь|как играть|с чего начать)/.test(q)&&q.split(/\s+/).length<=3){
+  return answer('Я могу отметить ход на поле и объяснить выбор. Спросите «Что я могу построить?», «Куда поставить лагерь?» или «Что даст 8?».',button('Показать ход','hint','choice')+button('Правила','guide','choice'))
+ }
+ if(/что.*(постро|строить|купить|возвес)|какие.*(построй|вариант.*стро)|на что хват/.test(q)&&!/не могу|не хвата/.test(q))return constructionList()
+ if(/куда|где|как.*постав|выгод|лучш/.test(q)&&/лагер|крепост|развед/.test(q)&&!/нельзя|не могу|цена|стоит|посох/.test(q)){
+  const k=/крепост/.test(q)?'fort':/развед/.test(q)?'road':'camp'
+  return hint(0,k)
+ }
  if(contextual(q))return
  if(/отмен|вернуть ход|а если|что если|иначе|сравн/.test(q)&&comparison)return answer(comparison.why+(comparison.alt?'\nДругая возможность. '+comparison.alt:'')+'\nМожно вернуться на шаг и проверить другой ход.',button('Назад на ход','undo','choice',!undoStack.length))
  if(/не могу|не получается|не хватает|нельзя|почем.*не /.test(q)){
  const k=/креп/.test(q)?'fort':/лагер/.test(q)?'camp':/развед/.test(q)?'road':/маг/.test(q)?'card':null
+ if(k&&!robot()&&k!=='card'&&G.stage==='main'&&!editing){
+  const spots=({road:validRoads,camp:validCamps,fort:validForts})[k](G.cur)
+  const reason=!me().left[k]?'Закончились жетоны. ':!spots.length?(k==='camp'?'К свободному перекрёстку пока нет пути. ':'Нет подходящего места. '):''
+  return answer(reason+(missing(k)?'Не хватает: '+missing(k)+'. ':reason?'':'Построить можно. ')+RULE[k],button('Показать варианты','hint '+k,'choice'))
+ }
  if(k)return answer((G.stage!=='main'?'Сейчас другой этап хода. ':missing(k)?'Не хватает: '+missing(k)+'. ':'Ресурсов хватает. ')+RULE[k],button('Показать варианты','hint '+k,'choice'))
  }
  if(/лучш|выгод|куда|совет|показ|что (мне |сейчас )?(делать|ходить|построить)|как (мне )?(сходить|походить)|подскаж|стратег|мой ход|почему так/.test(q)&&!/добы|дерев|камень|кристалл|золот|яблок/.test(q))return hint(0,/лагер/.test(q)?'camp':/креп/.test(q)?'fort':/развед/.test(q)?'road':null)
@@ -387,9 +475,13 @@ function ask(q){
 
 
 function modalHelp(){
- show('Как играть',`<div class="stack"><h3>Нажмите на землю, жетон или карту</h3><p>Откроется пояснение. На табло слева сила армий указана в тысячах. Нажмите на него, чтобы узнать состав армии.</p><h3>Попробуйте другой ход</h3><p>Кнопки со стрелками вверху поля отменяют и возвращают действия. Увеличьте стол кнопкой «+» и перетащите его. В песочнице можно задать бросок и управлять всеми цветами.</p><h3>Спросите Оливера</h3><p>Напишите «Что даст 6?», «Почему я не могу поставить лагерь?» или «Где выгоднее строить?». Наставник работает локально, распознаёт игровые темы и сравнивает доступные места. Он может не понять сложный вопрос.</p><h3>Сохранения</h3><p>${mem?'Три режима сохраняются отдельно в этом браузере. Открывайте один и тот же файл.':'Браузер не дал доступа к сохранениям. Партия доступна до закрытия страницы.'} Закрытые меню не прерывают партию.</p><div class="row wrap">${button('Об этой версии','read about')}${button('История','log')}${button('К столу','close','primary')}</div></div>`)
+ show('Как играть',`<div class="stack"><h3>Нажмите на землю, жетон или карту</h3><p>Откроется пояснение. На табло слева сила армий указана в тысячах. Нажмите на него, чтобы узнать состав армии.</p><h3>Попробуйте другой ход</h3><p>В уроках и песочнице стрелки отменяют и возвращают действия. В партии нельзя отменить бросок, покупку карты, сброс, перенос Посоха и ходы соперников. Чтобы проверить другие варианты, перенесите позицию в песочницу. Увеличьте стол кнопкой «+» и перетащите его. На телефоне коснитесь маленькой метки и подтвердите выбор. С клавиатуры перейдите на поле клавишей Tab, переключайте места стрелками и подтвердите выбор клавишей Enter. В песочнице можно задать бросок и управлять всеми цветами.</p><h3>Спросите Оливера</h3><p>Напишите «Что даст 6?», «Почему я не могу поставить лагерь?» или «Где выгоднее строить?». Наставник работает локально, распознаёт игровые темы и сравнивает доступные места. Он может не понять сложный вопрос.</p><h3>Сохранения</h3><p>${mem?'Три режима сохраняются отдельно в этом браузере. Открывайте один и тот же файл.':'Браузер не дал доступа к сохранениям. Партия доступна до закрытия страницы.'} Закрытые меню не прерывают партию.</p><div class="row wrap">${button('Об этой версии','read about')}${button('История','log')}${button('К столу','close','primary')}</div></div>`)
 }
 function command(c){
+ if(!$('confirmPlace').hidden){
+  $('confirmPlace').hidden=true
+  ghost=null;focusId=null;board()
+ }
  const [cmd,a,b,d,r]=c.split(' '),n=+a
  switch(cmd){
  case 'practice':return drillMenu()
@@ -415,11 +507,15 @@ function command(c){
  case 'zoom':scale=n?Math.max(1,Math.min(3,scale+n*.45)):1;return transform()
  case 'undo':case 'redo':{
  const [from,to]=cmd==='undo'?[undoStack,redoStack]:[redoStack,undoStack]
- if(!from.length)return
+ if(!from.length||mode==='match'&&robot())return
  to.push(state());restore(from.pop());$('popup').close();render();return}
  case 'hex':case 'vert':case 'edge':case 'port':return inspect(cmd,n)
- case 'place':return place(a,+b)
- case 'hide':case 'cancel':clearSelection();return render()
+ case 'unpick':return
+ case 'confirm':case 'place':return place(a,+b)
+ case 'hide':case 'cancel':{
+ const selected=discardSet
+ clearSelection();discardSet=selected
+ return render(false)}
  case 'forecast':return forecast()
  case 'hint':plan=null;return hint(0,a)
  case 'alt':return hint(n)
@@ -450,32 +546,42 @@ function command(c){
  case 'roll':case 'throw':change(()=>roll(cmd==='throw'?[n,+b]:undefined));animateRoll();return
  case 'force':return show('Выберите сумму кубиков',`<div class="row wrap">${idx(11,i=>{let v=i+2,x=Math.floor(v/2);return button(v,'throw '+x+' '+(v-x))})}</div>`)
  case 'build':if(a==='card'){let j=G.cur;change(buyCard);let t=G.players[j].cards.at(-1);if(t)detail(face(t),false,'<b>Новая карта в руке</b>');return}
- clearSelection();tool=a;return render()
+ clearSelection();tool=a;return render(false)
+ case 'finishPaths':return change(finishPaths)
  case 'end':return change(endTurn)
  case 'trade':return trade()
- case 'deal':{
- const offer={[b]:+d},askFor={[r]:1}
+ case 'offer':{
+ const offer=tradeSuggestion(n)
+ if(!offer)return
+ $('partner').value=n
+ for(const side of ['give','get'])for(const k of RES)$(side+'-'+k).value=Number(offer[side]===k)
+ return deal()}
+ case 'bank':return change(()=>bankTrade(a,b))
+ case 'swap':{
+ const offer=basket('give'),askFor=basket('get')
  if(n>=0&&G.players[n].bot&&!botAccepts(n,offer,askFor)){$('deal').innerHTML='<p>Соперник отказался. Попробуйте другой ресурс или предложите больше карт.</p>';return}
- return change(()=>n<0?bankTrade(b,r):playerTrade(n,offer,askFor))}
+ return change(()=>playerTrade(n,offer,askFor))}
  case 'cards':return cards()
  case 'magic':return magic(n)
  case 'cast':{
  const t=me().cards[n].t,arg=t==='bounty'?[$('r1').value,$('r2').value]:$('r1')?.value
  if(t==='bounty'&&arg.some(k=>G.bank[k]<arg.filter(x=>x===k).length))return notify('Этих карт нет в резерве.')
  return change(()=>playCard(n,arg))}
- case 'toss':discardSet[a]+=+b;return render()
+ case 'toss':discardSet[a]+=+b;return render(false)
  case 'discard':return change(()=>discard(inTurn(),discardSet))
  case 'steal':return change(()=>{if(!steal(n))return false;if(guided())advance()})
  case 'color':paint=n;G.cur=n;return render()
- case 'brush':brush=a;return render()
- case 'terrain':terrain=a;return render()
- case 'num':digit=n;return render()
- case 'porttype':portType=a;return render()
+ case 'brush':brush=a;return render(false)
+ case 'terrain':terrain=a;return render(false)
+ case 'num':digit=n;return render(false)
+ case 'porttype':portType=a;return render(false)
  case 'editHand':return editHand()
  case 'adjust':return adjust(a,+b)
  case 'anchor':saved.anchor=state();persist();$('popup').close();return notify('Позиция сохранена')
  case 'return':return change(()=>restore(saved.anchor))
  case 'copy':return sandboxClone(a)
+ case 'setupMenu':return show('Расстановка с нуля','<p>Все цвета под вашим управлением. Порядок случайный, руки открыты.</p><div class="stack">'+[2,3,4].map(i=>button(i+' игрока','setupAll '+i)).join('')+'</div>')
+ case 'setupAll':return change(()=>{initial(n);G.players.forEach(p=>p.bot=false);step=0;editing=false;paint=G.cur;comparison=null})
  case 'blank':case 'example':return change(()=>{
  position();G.players.forEach(p=>p.bot=false);editing=true;paint=0;G.stage='main';G.log=['Песочница'];comparison=null
  if(cmd==='blank'){
@@ -483,7 +589,7 @@ function command(c){
  G.players.forEach((p,i)=>{pay(i,{...p.res});p.left={camp:5,fort:4,road:15}});updateLongest()
  }
  })
- case 'edit':return change(()=>{paint=G.cur;editing=true;delete G.drill;delete G.review;G.winner=null;G.lit=[];comparison=null})
+ case 'edit':return change(()=>{paint=G.cur;editing=true;G.stage='main';G.discardQ=[];delete G.drill;delete G.review;G.winner=null;G.lit=[];comparison=null})
  case 'test':return change(()=>{
  editing=false;G.cur=paint;G.stage=a;G.turnNo=Math.max(1,G.turnNo);G.dice=null;G.lit=[];G.discardQ=[];G.victims=[];G.cardPlayed=false;G.freeRoads=0;G.winner=null;G.gains=null
  log('Разбор позиции. Ходят '+nm(paint).toLowerCase()+'.');updateLongest();checkWin()
@@ -500,8 +606,16 @@ document.addEventListener('click',e=>{
  if(dragged&&$('map').contains(e.target)){dragged=false;return}
  let el=e.target.closest('[data-do]')
  if(!el||el.disabled)return
+ if((e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||matchMedia('(pointer:coarse)').matches&&e.detail)&&el.classList.contains('mark')&&el.getBoundingClientRect().width<44){
+  const [,k,id]=el.dataset.do.split(' ')
+  const i=+id
+  focusId=i;ghost={i,k};plan=null;board()
+  $('confirmPlace').innerHTML=`<small>${placeName(k,i)}</small><div class="row">${button('Отменить','unpick')}${button('Поставить','confirm '+k+' '+i,'primary')}</div>`
+  $('confirmPlace').hidden=false
+  return
+ }
  command(el.dataset.do)
- if(matchMedia('(max-width:900px)').matches&&/^(lesson roll|jump |drill |hint|alt |place |test |build (road|camp|fort)|fresh |locate |brush |throw |cast )/.test(el.dataset.do)&&!$('popup').open)$('table').scrollIntoView({behavior:'smooth'})
+ if(stacked()&&/^(lesson roll|jump |drill |hint|alt |place |confirm |setupAll |roll|test |build (road|camp|fort)|fresh |locate |brush |throw |cast )/.test(el.dataset.do)&&!$('popup').open)$('table').scrollIntoView({behavior:'smooth'})
 })
 document.addEventListener('keydown',e=>{
  if($('popup').open||e.target.tagName==='INPUT')return
@@ -511,7 +625,17 @@ document.addEventListener('keydown',e=>{
 compass()
 try{
  const old=JSON.parse(localStorage.getItem(key))
- if(old&&old.saved?.[old.mode]?.G.v===2){saved=old.saved;mode=old.mode;speed=old.speed||400}
+ if(old?.saved){
+  for(const m of ['lesson','match','sand','anchor']){
+   const entry=old.saved[m],g=entry?.G
+   if(g?.v===2&&g.hexes?.length===19&&g.verts?.length===54&&g.roads?.length===72&&g.players?.[g.cur]&&g.bank&&g.log&&g.ports&&g.rolls){
+    if(g.historic&&!g.order)g.order=[0,2,1,3]
+    saved[m]=entry
+   }
+  }
+  if(saved[old.mode]&&['lesson','match','sand'].includes(old.mode))mode=old.mode
+  speed=old.speed===45?45:400
+ }
 }catch{mem=false}
 loadMode(mode)
 
@@ -526,7 +650,7 @@ function review(k,i){
  const j=G.drill,a=practice[j][3],win=a===i
  let text
  if(j===0)text=win?'Цепочка дошла до порта 3:1. Ставьте лагерь у дальнего конца новой грани. Там до вашего первого лагеря две грани, поэтому расстояние соблюдено.':'Вы продлили цепь, но до нужного порта не дошли. От верхнего жёлтого лагеря идите по берегу вдоль карьера 8.'
- if(j===1)text=`Вы добавили ${yieldAt(i)} карт в среднем за 36 бросков. Другой лагерь дал бы ${yieldAt(i===9?30:9)}. За улучшение оба дают одинаковые 10 тысяч воинов.`
+ if(j===1)text=`Прирост добычи - ${cardCount(yieldAt(i))} в среднем за 36 бросков. Другой лагерь дал бы ${yieldAt(i===9?30:9)}. За улучшение оба дают одинаковые 10 тысяч воинов.`
  if(j===2)text=explain(k,i)+(win?' За 36 бросков вы лишаете соперников в среднем десяти карт.':' У карьера 8 стоят синий и красный лагеря. При каждом срабатывании можно остановить сразу двоих.')
  G.review={win,text}
 }
@@ -557,7 +681,7 @@ function contextual(q){
  }
  if(/сколько.*(воин|сил|побед|очк)|кто (сейчас )?(вед|вперед|побежда)|счет|отста|остал.*побед/.test(q)){
  const sc=score(p,!c.bot),lead=G.players.map((x,i)=>[x.name,score(i,!x.bot)]).sort((a,b)=>b[1]-a[1])
- return draw(focus,`${nm(p)} · ${sc*10} тысяч воинов. До цели ещё ${Math.max(0,100-sc*10)} тысяч. ${lead[0][1]===lead[1][1]?'На первом месте ничья.':'Впереди '+lead[0][0].toLowerCase()+'.'} У соперников могут быть скрытые существа.`,'goal')
+ return draw(focus,`${nm(p)} · ${sc*10} тысяч воинов. До цели ещё ${Math.max(0,100-sc*10)} тысяч. ${lead[0][1]===lead[1][1]?'Первое место делят '+lead.filter(([,n])=>n===lead[0][1]).map(([name])=>name.toLowerCase()).join(', ')+'.':'Впереди '+lead[0][0].toLowerCase()+'.'} У соперников могут быть скрытые существа.`,'goal')
  }
  if(/что (будет |получу |даст )?(если )?(выпад|выпал)|на кубиках|что даст|кто получ|что я получ/.test(q)&&!q.match(/\d/)){
  let ns=['два|двойк','три|тройк','четыре|четверк','пять|пятерк','шесть|шестерк','семь|семерк','восемь|восьмерк','девять|девятк','десять|десятк','одиннадцать','двенадцать']
@@ -568,7 +692,7 @@ function contextual(q){
  if(G.stage==='robber'&&!editing){hint();return true}
  let choices=G.hexes.map((h,i)=>({i,w:GEO.H[i].verts.reduce((s,v)=>{const b=G.verts[v];return s+(!b?0:PIPS(h.num)*(b.f?2:1)*(b.p===G.cur?-10:1))},0)})).filter(a=>a.i!==G.robber).sort((a,b)=>b.w-a.w)
  let i=choices[0].i
- return draw([i],`Когда выпадет 7 или сыграете мага, рассмотрите это место. ${explain('hex',i)}`,'seven')
+ return draw([i],`${firstRound()?'В первом круге Посох остаётся на месте. ':''}Когда сможете переместить Посох, рассмотрите это место. ${explain('hex',i)}`,'seven')
  }
  if(/какие числа|что (я )?добыва|доход|мои (земли|числа)|ресурсы мне|моя добыч|когда (я )?получ|не (получ|дали|получил)|почему.*(нет|не дал|не выпал)/.test(q)&&!/(стро|развед|лагер|крепос)/.test(q)){
  const tiles=resource?focus.filter(i=>cells.includes(i)):focus
@@ -584,7 +708,7 @@ function contextual(q){
  }
  if(resource&&!/лагер|развед|крепост|карт.*маги|заклин|портал|убежд|умнож|посох/.test(q)&&!/\d/.test(q)){
  const y=prodMap(p)[resource]
- return draw(cells,`${RN[resource]} · ${TER[resource].toLowerCase()}. ${nm(p)}: ${c.bot?'количество в руке скрыто':'на руках '+c.res[resource]}. При текущей расстановке ожидается ${y} карт за 36 бросков. Обмен через резерв доступен по курсу ${rate(p,resource)}:1. `+RULE[resource],'trade')
+ return draw(cells,`${RN[resource]} · ${TER[resource].toLowerCase()}. ${nm(p)}: ${c.bot?'количество в руке скрыто':'на руках '+c.res[resource]}. При текущей расстановке ожидается ${cardCount(y)} за 36 бросков. Обмен через резерв доступен по курсу ${rate(p,resource)}:1. `+RULE[resource],'trade')
  }
  if(/почему.*(сюда|лучше|так|ход)|почему|как быть|дальше|куда ходить|мой вариант|поступ|походить|сыграть|ходить|сделать|строить|построить|посовету|следующ|сейчас|имеет смысл/.test(q)&&!/почему.*(не |нельзя)|сколько|стоим|цена|стоит|правил|почему.*(шест|восьм|красны|красн[оа]я|семер|семь)|заклин|посох|обмен|порт|дракон|верховн|\d/.test(q)){
  if(guided()&&/почему|зачем/.test(q)){command('why');return true}
