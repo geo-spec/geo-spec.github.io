@@ -133,8 +133,15 @@ const url=process.argv[2]||pathToFileURL(__dirname+'/index.html').href
  await run(()=>{loadMode('lesson',true);jump(3);delete G.order;persist()})
  await page.reload()
  assert.deepEqual(await run(()=>[mode,step,G.stage]),['lesson',3,'main'])
+ // Испорченный localStorage: партия возвращается из копии в IndexedDB.
  await run(()=>localStorage.setItem(key,'{'))
  await page.reload()
+ await page.waitForFunction(()=>window.vaultReady)
+ assert.deepEqual(await run(()=>[mem,mode,step,G.stage]),[true,'lesson',3,'main'])
+ // Испорчены обе копии: чистый старт.
+ await run(()=>new Promise(r=>{vault.db.close();const q=indexedDB.deleteDatabase(key);q.onsuccess=q.onerror=r;localStorage.setItem(key,'{')}))
+ await page.reload()
+ await page.waitForFunction(()=>window.vaultReady)
  assert.ok(await run(()=>mem&&G.stage==='preRoll'))
  const bytes=await run(()=>['panel','map','rack'].reduce((a,k)=>a+$(k).innerHTML.length,0))
  assert.ok(bytes<200000)

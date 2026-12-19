@@ -899,7 +899,7 @@ $('map').addEventListener('keydown',e=>{
 })
 ;
 
-let mode='lesson',step=0,tool='',focusId=null,light=[],ghost=null,editing=false,brush='camp',paint=0,terrain='wood',digit=6,portType='any',guideTab='Основы',saved={},undoStack=[],redoStack=[],busy=false,timer=null,toastTimer,plan=null,discardSet=zero(),speed=400,selectedTopic='',comparison=null,mem=true
+let mode='lesson',step=0,tool='',focusId=null,light=[],ghost=null,editing=false,brush='camp',paint=0,terrain='wood',digit=6,portType='any',guideTab='Основы',saved={},undoStack=[],redoStack=[],busy=false,timer=null,toastTimer,plan=null,discardSet=zero(),speed=400,selectedTopic='',comparison=null,mem=true,touched=false
 const key='talun-school-mac-2'
 const me=()=>G.players[G.cur],player=()=>G.players[mode==='sand'?inTurn():0],guided=()=>mode==='lesson'&&step<7
 const inTurn=()=>G.stage==='discard'?G.discardQ[0].p:G.cur
@@ -907,7 +907,44 @@ const robot=()=>G.stage!=='over'&&G.players[inTurn()].bot
 const state=()=>clone({G,step,editing,paint,comparison})
 function persist(){
  saved[mode]=state()
- try{localStorage.setItem(key,JSON.stringify({mode,saved,speed}));mem=true}catch{mem=false}
+ const text=JSON.stringify({mode,saved,speed,at:Date.now()})
+ try{localStorage.setItem(key,text);mem=true}
+ catch{if(mem)notify('Браузер не сохраняет партию. Не закрывайте страницу, иначе прогресс пропадёт.');mem=false}
+ vault.text=text;vaultFlush()
+}
+// Копия в IndexedDB. Chrome переносит localStorage на диск с задержкой до минуты, и при аварийном
+// закрытии браузера последние ходы терялись. IndexedDB записывает каждый ход сразу.
+const vault={db:null,text:null,busy:false}
+function vaultFlush(){
+ if(!vault.db||vault.busy||!vault.text)return
+ const text=vault.text
+ vault.text=null;vault.busy=true
+ const done=()=>{vault.busy=false;vaultFlush()}
+ try{const tx=vault.db.transaction('save','readwrite');tx.objectStore('save').put(text,key);tx.oncomplete=tx.onerror=tx.onabort=done}
+ catch{vault.busy=false}
+}
+// Если в IndexedDB ход новее, чем в localStorage, и игрок ещё ничего не нажал, продолжаем с него.
+function vaultOpen(loadedAt){
+ const ready=db=>{vault.db=db;vaultFlush();window.vaultReady=true}
+ try{
+  const rq=indexedDB.open(key,1)
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('save')
+  rq.onerror=()=>{window.vaultReady=true}
+  rq.onsuccess=()=>{
+   const db=rq.result,get=db.transaction('save').objectStore('save').get(key)
+   get.onerror=()=>ready(db)
+   get.onsuccess=()=>{
+    let copy=null
+    try{copy=get.result&&readSaved(get.result)}catch{}
+    if(copy&&copy.at>loadedAt&&!touched){
+     saved=copy.saved
+     if(saved[copy.mode]&&['lesson','match','sand'].includes(copy.mode))mode=copy.mode
+     if(saved[mode]){clearTimeout(timer);restore(saved[mode]);$('popup').close();render()}
+    }
+    ready(db)
+   }
+  }
+ }catch{window.vaultReady=true}
 }
 function clearSelection(){
  $('confirmPlace').hidden=true
@@ -1107,7 +1144,7 @@ function render(save=true){
  $('tools').innerHTML=sq('undo','undo','Отменить ход',!undoStack.length)+sq('redo','redo','Вернуть ход',!redoStack.length)
  $('zoom').innerHTML=sq('plus','zoom 1','Приблизить')+sq('fit','zoom 0','По размеру окна')+sq('minus','zoom -1','Отдалить')
  $('scores').innerHTML=(G.order||G.players.map((_,i)=>i)).map(i=>button(`${medal(i)}${i===0&&mode!=='sand'?'<span class="who">Вы</span>':''}<strong>${score(i,!G.players[i].bot||G.stage==='over')*10}</strong>`,'scores','score '+(i===G.cur?'on':''),false,nm(i)+', армия в тысячах')).join('')
- $('status').textContent=editing?'Расстановка':guided()?'Учебный стол':G.turnNo?'Ход '+G.turnNo:'Начало партии'
+ $('status').textContent=(mem?'':'Без сохранения · ')+(editing?'Расстановка':guided()?'Учебный стол':G.turnNo?'Ход '+G.turnNo:'Начало партии')
  $('rack').innerHTML=rack()
  $('panel').innerHTML=editing?editorPanel():G.drill!=null?drillPanel():guided()&&G.stage!=='steal'?lessonPanel():gamePanel()
  if(guided()&&step===0&&!light.length)light=[12]
@@ -1386,6 +1423,7 @@ function modalHelp(){
  show('Как играть',`<div class="stack"><h3>Нажмите на землю, жетон или карту</h3><p>Откроется пояснение. На табло слева сила армий указана в тысячах. Нажмите на него, чтобы узнать состав армии.</p><h3>Попробуйте другой ход</h3><p>В уроках и песочнице стрелки отменяют и возвращают действия. В партии нельзя отменить бросок, покупку карты, сброс, перенос Посоха и ходы соперников. Чтобы проверить другие варианты, перенесите позицию в песочницу. Увеличьте стол кнопкой «+» и перетащите его. На телефоне коснитесь маленькой метки и подтвердите выбор. С клавиатуры перейдите на поле клавишей Tab, переключайте места стрелками и подтвердите выбор клавишей Enter. В песочнице можно задать бросок и управлять всеми цветами.</p><h3>Спросите Оливера</h3><p>Напишите «Что даст 6?», «Почему я не могу поставить лагерь?» или «Где выгоднее строить?». Наставник работает локально, распознаёт игровые темы и сравнивает доступные места. Он может не понять сложный вопрос.</p><h3>Сохранения</h3><p>${mem?'Три режима сохраняются отдельно в этом браузере. Открывайте один и тот же файл.':'Браузер не дал доступа к сохранениям. Партия доступна до закрытия страницы.'} Закрытые меню не прерывают партию.</p><div class="row wrap">${button('Об этой версии','read about')}${button('История','log')}${button('К столу','close','primary')}</div></div>`)
 }
 function command(c){
+ touched=true
  if(!$('confirmPlace').hidden){
   $('confirmPlace').hidden=true
   ghost=null;focusId=null;board()
@@ -1531,21 +1569,44 @@ document.addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();command(e.shiftKey?'redo':'undo')}
 })
 compass()
-try{
- const old=JSON.parse(localStorage.getItem(key))
- if(old?.saved){
-  for(const m of ['lesson','match','sand','anchor']){
-   const entry=old.saved[m],g=entry?.G
-   if(g?.v===2&&g.hexes?.length===19&&g.verts?.length===54&&g.roads?.length===72&&g.players?.[g.cur]&&g.bank&&g.log&&g.ports&&g.rolls){
-    if(g.historic&&!g.order)g.order=[0,2,1,3]
-    saved[m]=entry
-   }
+// Читает сохранение и отбрасывает режимы с повреждённой партией.
+function readSaved(text){
+ const old=JSON.parse(text),out={}
+ if(!old?.saved)return null
+ for(const m of ['lesson','match','sand','anchor']){
+  const entry=old.saved[m],g=entry?.G
+  if(g?.v===2&&g.hexes?.length===19&&g.verts?.length===54&&g.roads?.length===72&&g.players?.[g.cur]&&g.bank&&g.log&&g.ports&&g.rolls){
+   if(g.historic&&!g.order)g.order=[0,2,1,3]
+   out[m]=entry
   }
+ }
+ return {mode:old.mode,saved:out,speed:old.speed,at:+old.at||0}
+}
+let loadedAt=0
+try{
+ const old=readSaved(localStorage.getItem(key))
+ if(old){
+  saved=old.saved;loadedAt=old.at
   if(saved[old.mode]&&['lesson','match','sand'].includes(old.mode))mode=old.mode
   speed=old.speed===45?45:400
  }
 }catch{mem=false}
+// Игра открыта в другой вкладке: берём её свежий ход, чтобы эта вкладка не затёрла его старым состоянием.
+addEventListener('storage',e=>{
+ if(e.key!==key||!e.newValue)return
+ let next
+ try{next=readSaved(e.newValue)}catch{return}
+ if(!next)return
+ saved=next.saved
+ if(!saved[mode]||JSON.stringify(saved[mode])===JSON.stringify(state()))return
+ clearTimeout(timer);undoStack=[];redoStack=[]
+ restore(saved[mode]);$('popup').close();render(false)
+ // Ботов ведёт вкладка, в которой играют. Фоновая только показывает их ходы.
+ if(!document.hasFocus())clearTimeout(timer)
+})
+addEventListener('focus',()=>{if(G&&robot()&&!editing){clearTimeout(timer);schedule()}})
 loadMode(mode)
+vaultOpen(loadedAt)
 
 function drillMenu(){
  show('Самостоятельная практика',`<p>Выберите задачу. Сначала попробуйте ход сами, затем сравните с подсказкой Оливера. Партия с соперниками хранится отдельно.</p><div class="stack">${practice.map(([name,desc],i)=>button(`<img src="${ART[['game18','cost2','mage1'][i]]}"><span>${name}<small>${desc}</small></span>`,'drill '+i,'option')).join('')}</div><p class="small">Задача откроется в песочнице. Чтобы вернуть прежнюю позицию, нажмите стрелку отмены.</p>`)
