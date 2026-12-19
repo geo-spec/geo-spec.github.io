@@ -76,11 +76,11 @@ function jump(i){
 }
 function guide(t=guideTab){
  guideTab=t
- show('Справочник',`<div class="row wrap">${Object.keys(tabs).map(s=>button(s,'tab '+Object.keys(tabs).indexOf(s),'choice '+(s===t?'active':''))).join('')}</div><p class="small">Выберите тему или карту. Пока открыт справочник, партия стоит на паузе.</p><div class="${t==='Основы'?'stack':'grid'}">${tabs[t].map(k=>t==='Основы'?button(icon('book')+title[k],'article '+k,'option'):button(`${emblems[k]?token(0,k):`<img loading="lazy" src="${ART[pic(k)]}" class="${pic(k).startsWith('t')?'land':''}">`}${title[k]}`,'article '+k,'tile')).join('')}</div>`)
+ show('Справочник',`<div class="row wrap">${Object.keys(tabs).map(s=>button(s,'tab '+Object.keys(tabs).indexOf(s),'choice '+(s===t?'active':''))).join('')}</div><p class="small">Выберите тему или карту. Пока открыт справочник, партия стоит на паузе.</p><div class="${t==='Основы'?'stack':'grid'}">${tabs[t].map(k=>t==='Основы'?button(icon('book')+title[k],'article '+k,'option'):button(`${emblems[k]?token(0,k):`<img loading="lazy" src="${ART[pic(k)]}" class="${pic(k).startsWith('t')?'land':'res-'+pic(k)}">`}${title[k]}`,'article '+k,'tile')).join('')}</div>`)
 }
 function detail(k,back=false,extra='',port=null){
  const art=pic(k),withPic=ART[art],r=kind(k)
- show(title[k],`<div class="${withPic?'detail':''}">${emblems[k]?token(0,k):port?portPicture(port):withPic?`<img class="card ${art.startsWith('t')?'land':''}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
+ show(title[k],`<div class="${withPic?'detail':''}">${emblems[k]?token(0,k):port?portPicture(port):withPic?`<img class="card ${art.startsWith('t')?'land':'res-'+art}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
  ${k==='about'?'<p>Неофициальный учебный проект по настольной игре ЛАС ИГРАС. Рисунки земель и части карт взяты из каталога ЛАС ИГРАС. Остальные карты показаны по фотографиям из коробки. Жетоны перерисованы по образцам из коробки.</p><a href="https://cdn2.static1-sima-land.com/share/36493.pdf" target="_blank" rel="noreferrer">Буклет издателя ↗</a>':''}
  <div class="row wrap">${RES.includes(k)||k==='desert'?button('Показать на поле','locate '+k,'link'):''}${button('К столу','close','btn')}</div></div></div>${back?'<hr class="divider">'+button('← Все темы раздела','guide','link'):''}`)
 }
@@ -136,7 +136,8 @@ function inspect(k,i){
  const b=G.verts[i];detail(b.f?'fort':'camp',false,`<b>${nm(b.p)}</b><p>${yieldText(i,b.f?2:1)}</p>`)
 }
 function resource(k,n,label,action){
- return button(`<img alt="${label}" src="${ART[k]}"><span class="qty">${n}</span><span>${label}</span>`,action,'resource '+(n===0?'empty':''))
+ const face=`<span class="front"><img alt="" src="${ART[k]}"><span class="qty">${n}</span></span>`
+ return button(face+`<span class="rlabel">${label}</span>`,action,'resource res-'+k+(n===0?' empty':''),false,label+', '+n)
 }
 function rack(){
  let p=player(),r=p.res
@@ -144,12 +145,19 @@ function rack(){
 }
 function tutor(){return `<div class="tutor"><div class="portrait" style="background-image:url(${ART.mage0})"></div><div><div class="eyebrow">Наставник</div><h3>Оливер Великий</h3></div></div>`}
 const promptBtn=()=>`<div class="action">${button(icon('eye')+'Показать ход','hint','btn')}${button('Почему так?','why','btn')}</div>`
+function woodGuide(){
+ return `<div class="woodguide"><div class="pair" aria-label="Лес с восьмёркой даёт дерево">
+ <figure><div class="woods"><img src="${ART.twood}" alt=""><b>8</b></div><figcaption>Лес</figcaption></figure>
+ <svg viewBox="0 0 38 20" width="32" height="20" aria-hidden="true"><path d="M2 10H35M25 2L35 10L25 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <figure><img class="logArt" src="${ART.wood}" alt=""><figcaption>Дерево</figcaption></figure></div>
+ <p>Найдите лес с восьмёркой. Если выпадет 8, каждый лагерь у этого леса получит по карте дерева. Вы играете за жёлтых.</p></div>`
+}
 function lessonPanel(){
  let act=['roll','','','tradeLesson','','buy','',''][step]
  let cta=['Бросить кубики','','','Обменять 4 на 1','','Купить магию','',''][step]
  return `${tutor()}<div class="spread">${button(`Урок ${step+1} из 8`,'contents','eyebrow')}${button(icon('list')+'Все уроки','contents','link')}</div>
  <div class="progress">${idx(8,i=>button('','jump '+i,i===step?'cur':i<step?'done':'',false,topics[i]))}</div>
- <h1>${topics[step]}</h1><p>${lessons[step][0]}</p>
+ <h1>${topics[step]}</h1>${step===0?woodGuide():`<p>${lessons[step][0]}</p>`}
  <div class="task"><div class="row">${icon('target')}<span class="eyebrow">Ваше задание</span></div>${lessons[step][1]}</div>
  ${act?button(icon(step===0?'die':step===3?'trade':'star')+cta,'lesson '+act,'primary full'):''}${promptBtn()}${button(icon('book')+'Правило · '+title[['turn','road','camp','trade','fort','card','seven','goal'][step]],'read '+['turn','road','camp','trade','fort','card','seven','goal'][step],'link')}${step?`<div class="small">${esc(G.log[0])}</div>`:''}<hr class="divider">${button(icon('target')+'Самостоятельная практика','practice','link')}`
 }

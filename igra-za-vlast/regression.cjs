@@ -36,8 +36,41 @@ const url=process.argv[2]||pathToFileURL(__dirname+'/index.html').href
   assert.ok(match,'Порт '+i)
  }
  console.log('Проверены изображения каталога, значок в счёте и 9 портов')
+ await run(()=>loadMode('lesson',true))
+ const focus=()=>run(()=>[
+  document.querySelectorAll('.cue').length,
+  document.querySelectorAll('[data-land="muted"]').length,
+  document.querySelectorAll('.woodguide img').length
+ ])
+ assert.deepEqual(await focus(),[1,18,2])
+ await run(()=>command('hint'))
+ assert.deepEqual(await focus(),[1,17,2])
+ assert.ok(await run(()=>[6,12].every(i=>document.querySelector('[data-do="hex '+i+'"]').dataset.land!=='muted')))
+ await run(()=>{command('lesson roll');command('undo')})
+ assert.deepEqual(await focus(),[1,18,2])
+ await run(()=>command('redo'))
+ assert.equal((await focus())[0],0)
+ await run(()=>loadMode('match',true,4))
+ assert.deepEqual(await focus(),[0,0,0])
+ await run(()=>{loadMode('sand',true);command('hint')})
+ assert.deepEqual(await focus(),[0,0,0])
+ const back=()=>run(()=>[document.querySelector('.res-back .qty').textContent,getComputedStyle(document.querySelector('.res-back img')).filter])
+ const empty=await back()
+ assert.equal(empty[0],'0')
+ await run(()=>{command('editHand');command('adjust mage 1')})
+ const one=await back()
+ assert.equal(one[0],'1')
+ assert.notEqual(one[1],empty[1])
+ await run(()=>{command('adjust mage -1');command('close')})
+ assert.deepEqual(await back(),empty)
+ console.log('Проверены фокус в уроке, подсказка о двух землях, смена режима и рубашка магии')
  for(const [width,height] of [[320,568],[360,740],[390,844],[667,375],[844,390],[768,1024],[910,720],[1024,768],[1280,720],[1366,600],[1440,900]]){
   await page.setViewportSize({width,height})
+  await run(()=>loadMode('lesson',true))
+  assert.ok(await run(()=>{
+   const faces=Array.from(document.querySelectorAll('#rack .front'),el=>el.getBoundingClientRect())
+   return faces.length===6&&faces.every((b,i)=>b.left>=0&&b.right<=innerWidth&&(!i||b.left>faces[i-1].right))&&$('panel').scrollWidth<=$('panel').clientWidth+1
+  }),'Карты и первое задание '+width+'x'+height)
   await run(()=>{loadMode('sand',true);command('test main');ask('Кто ведёт?')})
   const state=await run(()=>{
    const box=id=>$(id).getBoundingClientRect()

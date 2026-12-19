@@ -16,17 +16,17 @@ nav,#global,.row,.controls,#zoom,.spread,.action{display:flex;align-items:center
 .square,#zoom button,.close{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;color:#c5d0d9;background:#0a1422a6;flex:none}.square:hover,#zoom button:hover,.close:hover{background:#233341}
 main{display:grid;grid-template-columns:minmax(0,1fr) var(--pane);height:calc(100dvh - var(--head));min-height:0}
 #table{display:grid;grid-template-rows:minmax(0,1fr) var(--rack);min-width:0;position:relative;overflow:hidden}
-#field{position:relative;background:radial-gradient(ellipse at 50% 46%,#236278 0,#164259 40%,#10293f 70%,#091724 100%);overflow:hidden;isolation:isolate}
+#field{position:relative;background:radial-gradient(ellipse at 52% 46%,#5c7e88 0,#345568 47%,#213949 81%,#1a3042 100%);overflow:hidden;isolation:isolate}
 #field:before,#field:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
 #field:before{background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 290 290' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.024 .045' numOctaves='6' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.67' d='M0 0h290v290H0z'/%3E%3C/svg%3E");background-size:350px;mix-blend-mode:soft-light;opacity:.87}
-#field:after{box-shadow:inset 0 0 60px #03091488;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 103px,#98d5cf12 104px,transparent 105px 130px)}
-#compass{position:absolute;width:100%;height:100%;opacity:.28;pointer-events:none}
+#field:after{box-shadow:inset 0 0 90px #05152d40;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 126px,#bcdce911 127px,transparent 128px 150px)}
+#compass{position:absolute;width:100%;height:100%;opacity:.17;pointer-events:none}
 #map{position:absolute;inset:7px 14px;transform-origin:center;touch-action:pan-y pinch-zoom}#map>svg{width:100%;height:100%;display:block;overflow:visible;user-select:none}
 .hit{cursor:pointer}.hit:hover{filter:brightness(1.24)}.mark{cursor:pointer;transform-box:fill-box;transform-origin:center}.mark:hover{filter:brightness(1.45)}
 #tools,#scores,#zoom,#status{position:absolute;z-index:2}#tools{right:18px;top:17px}#zoom{right:18px;bottom:17px;flex-direction:column;gap:5px}#status{left:20px;bottom:18px;pointer-events:none;font-size:12px;text-shadow:0 2px 5px black;color:#d3e0df}#scores{top:20px;left:20px;display:grid;gap:7px;justify-items:start}
 .score{background:#0a1725dd;border:1px solid #ced5cf26;border-radius:24px;padding:5px 12px 5px 5px;font-size:13px;box-shadow:0 2px 7px #06112044;gap:7px}.score.on{border-color:#e8ba6ac4}.score .medal{width:26px;height:26px}.medal{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:32px;height:32px;background:radial-gradient(ellipse at 40% 30%,var(--color),color-mix(in srgb,var(--color),black 40%));box-shadow:0 2px 4px #0008,inset 0 1px 3px #fff8;border:1px solid #ffe4ac9e;color:#fff}
-#rack{background:linear-gradient(0deg,#0b111c,#162536 85%,#253849);box-shadow:0 -7px 26px #02091155;z-index:2;border-top:1px solid #a48b60;display:flex;align-items:center;justify-content:center;gap:clamp(15px,2.5vw,45px);padding:0 12px}
-.hand{display:flex;gap:clamp(8px,1.25vw,22px);height:100%;align-items:center}.resource{position:relative;flex-direction:column;gap:4px;font-size:12px;color:#d3dee7;min-width:0}.resource img{height:calc(var(--rack) - 42px);max-width:8vw;object-fit:cover;border-radius:6px;box-shadow:0 5px 9px #0009,0 0 0 1px #d1b26e99;transition:transform .18s}.resource:hover img{transform:translateY(-6px)}.qty{position:absolute;right:-6px;top:-4px;background:#101a28;color:#fff3d8;border:1px solid #e4bb7c;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;font:bold 15px Georgia;box-shadow:0 2px 5px #000b}.empty img{filter:saturate(.6) brightness(.7)}
+#rack{background:linear-gradient(#253747,#142538 24%,#101b2d);box-shadow:0 -7px 26px #02091155;z-index:2;border-top:1px solid #a48b60;display:flex;align-items:center;justify-content:center;gap:clamp(15px,2.5vw,45px);padding:0 12px}
+.hand{display:flex;gap:clamp(8px,1.25vw,22px);height:100%;align-items:center}.resource{position:relative;flex-direction:column;gap:4px;font-size:12px;color:#d3dee7;min-width:0}.resource img{height:calc(var(--rack) - 42px);max-width:8vw;object-fit:cover;border-radius:6px;box-shadow:0 5px 9px #0009,0 0 0 1px #d1b26e99;transition:transform .18s}.qty{position:absolute;right:-6px;top:-4px;background:#101a28;color:#fff3d8;border:1px solid #e4bb7c;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;font:bold 15px Georgia;box-shadow:0 2px 5px #000b}
 .dice{display:flex;gap:8px;justify-content:center;padding-bottom:9px}.die{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:7px;background:linear-gradient(135deg,#fff8e5,#e1ccaf);width:41px;height:41px;border:1px solid #f7e5bb;border-radius:9px;box-shadow:0 3px #9d8062,0 7px 10px #000b,inset 2px 2px white;transform:rotate(-9deg)}.die+.die{transform:rotate(8deg)}.die i{border-radius:50%;background:#221c27;box-shadow:inset 0 1px 1px #090812}.split{height:65%;width:1px;background:linear-gradient(transparent,#b6945b88,transparent)}
 aside{min-height:0;min-width:0;border-left:1px solid #a18551a6;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse 115% 55% at 45% 0,#263b50,#111f30 62%,#0e1927);box-shadow:-7px 0 35px #020b143b;z-index:3}
 #panel{flex:1;overflow:auto;padding:clamp(19px,2vw,34px);scrollbar-width:thin;scrollbar-color:#917750 transparent}
@@ -168,6 +168,81 @@ dialog{width:min(780px,94vw);max-height:90dvh;border:1px solid #ac915e;border-ra
 
 .portPicture{display:block;width:100%;aspect-ratio:55.6/64.32}
 @media(max-width:600px){.detail>.portPicture{width:min(100%,30vh)}}
+
+/* Подсказки на учебном столе */
+#field:before{opacity:.22;filter:grayscale(1)}
+#map>svg>g[opacity=".4"]{opacity:.27}
+#map .terrainImg,.detail img.land,.tile img.land{filter:brightness(1.06) saturate(1.25) contrast(1.07)}
+#map [data-land="muted"]:not(:hover,:focus-visible) .terrainImg{filter:brightness(.88) saturate(1.02) contrast(1.04)}
+#map [data-land="forest"] .terrainImg{filter:brightness(1.08) saturate(1.33) contrast(1.09)}
+#map [data-land="forest"] :is(.innerRim,polygon[stroke-dasharray]){display:none}
+#map [data-land="forest"] .outerRim{fill:none;stroke:#181f27;stroke-width:2}
+#map .lessonMark circle:not(:first-child){stroke:#68ffdc}
+#map .lessonMark circle:last-of-type{stroke-width:3}
+#map .lessonMark:focus-visible circle:last-of-type{stroke:white}
+.nudge{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){.nudge{animation:none}}
+
+/* Цвет рамки, подписи и счётчика ресурса */
+.res-wood{--rim:#acfa83;--hue:#44c985;--deep:#124933}
+.res-stone{--rim:#caeaff;--hue:#82aeed;--deep:#1d3866}
+.res-gold{--rim:#ffe581;--hue:#ffb028;--deep:#96420d}
+.res-apple{--rim:#ffb792;--hue:#ff6855;--deep:#782033}
+.res-crystal{--rim:#f2c1ff;--hue:#cb7aff;--deep:#531a8b}
+.res-back{--rim:#ffd897;--hue:#ef9788;--deep:#812641}
+.resource{font-weight:600;color:var(--rim);gap:6px}
+.front{display:block;position:relative;isolation:isolate;border-radius:6px;transition:transform .16s;line-height:0;flex:none;--th:2px;--halo:16px}
+@media(hover:hover){.resource:hover .front{transform:translateY(-5px)}}
+.front img{display:block;box-shadow:none;filter:saturate(1.2) brightness(1.095) contrast(1.045)}
+.front:before,.front:after,.rlabel:before{position:absolute;content:"";pointer-events:none}
+.front:before{z-index:-1;inset:calc(-1 * var(--th));border-radius:calc(6px + var(--th));background:linear-gradient(135deg,#fffbe7,var(--rim) 23%,var(--hue) 46%,var(--rim) 75%,var(--hue));box-shadow:0 1px 0 1.3px #090a13,0 5px 8px #020814ba,0 0 var(--halo) color-mix(in srgb,var(--hue) 53%,transparent)}
+.front:after{inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #050919da,inset 0 0 6px var(--hue)}
+.resource .qty{right:-8px;top:-6px;font:800 16px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:0 0 0 1.5px #0d1220,0 2px 5px #030616be;z-index:1;color:#0a1825;background:linear-gradient(150deg,#fffdf0 -15%,var(--rim) 60%,var(--hue));border:1px solid #fff5dcb0}
+.rlabel{position:relative}
+.rlabel:before{width:7px;height:7px;left:50%;top:-9px;transform:translateX(-50%) rotate(45deg);background:var(--rim);box-shadow:0 0 0 1px var(--deep)}
+.resource.empty{color:#b5c2d3}
+.empty .front{--th:1.4px;--halo:0px}
+.empty .front:before{background:linear-gradient(135deg,#dbc6a5,#978977,#51483f,#cfbd9e)}
+.empty .front:after{box-shadow:inset 0 0 0 1px #050919da}
+.empty .qty{color:#fffaed;background:#132033;border-color:#ccb58f}
+.empty .rlabel:before{display:none}
+.empty .front img{filter:saturate(.7) brightness(.85)}
+.res-back .front img{filter:brightness(1.065) saturate(1.015) contrast(1.135)}
+.res-back:not(.empty) .front:before{background:linear-gradient(140deg,#fffcc8,#f8b354,#fff4b3,#ba6c1e,#ffdd84);box-shadow:0 0 12px #ffba536b}
+.res-back .front:after{inset:4%;border-radius:4%;box-shadow:0 0 0 1px #ffdb7499,inset 0 0 0 1px #682214;opacity:.87;background:linear-gradient(135deg,#ffeb96 0 5%,transparent 5.5% 94%,#ffd771 94.5%),linear-gradient(45deg,#ffeb96 0 5%,transparent 5.5% 94%,#ffd771 94.5%)}
+.res-back.empty .front img{filter:brightness(.75) saturate(.48) contrast(1.05)}
+.res-back.empty .front:after{opacity:.38}
+:is(.tile img,.detail>img.card):not(.land,.res-game18){filter:saturate(1.16) brightness(1.095) contrast(1.045);box-shadow:0 0 0 2px var(--rim,#ffda83),0 0 16px color-mix(in srgb,var(--hue,#ffe59e) 30%,transparent),0 7px 21px #050714e0}
+@media(max-width:900px){
+ .resource .qty{width:20px;height:20px;font-size:13px;top:-5px;right:-5px}
+ .resource{gap:4px}.resource .front{--th:1.6px;--halo:8px}.rlabel:before{display:none}
+}
+@media(max-height:540px) and (min-width:600px) and (orientation:landscape){
+ .resource .qty{width:16px;height:16px;font-size:11px;top:-4px;right:-4px}
+ .resource{gap:2px}.resource .front{--th:1.25px}
+}
+.woodguide p{margin:10px 0 0}
+.woodguide .pair{display:flex;align-items:center;justify-content:center;gap:18px;border-radius:12px;border:1px solid color-mix(in srgb,#8ff8e1 40%,transparent);background:radial-gradient(ellipse at 50% 60%,#243f4a,#0d1c2c);padding:10px;color:#8ff8e1}
+.pair figure{margin:0;display:grid;justify-items:center;gap:5px}
+.pair figcaption{font-size:13px;font-weight:bold;line-height:1.2;color:#ffefcf}
+.pair svg{margin-bottom:18px}
+.woods{position:relative;display:grid;place-items:center;width:69px;height:79px;background:#8ff8e1;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.woods img{width:94%;height:94%;clip-path:inherit;filter:brightness(1.06) saturate(1.25) contrast(1.07)}
+.woods b{position:absolute;bottom:5px;font:700 16px/23px Georgia,serif;text-align:center;color:#a3291f;background:#fff4ce;border:1px solid #ad6120;box-shadow:0 1px 2px #090e19;width:25px;border-radius:50%}
+.logArt{height:77px;border-radius:4px;box-shadow:0 0 0 2px #95e885,0 3px 8px #06101f;filter:brightness(1.095) saturate(1.2) contrast(1.045)}
+@media(max-width:900px),(max-height:810px){
+ .woodguide{display:flex;align-items:center;gap:12px}
+ .woodguide p{margin:0;font-size:14px;line-height:1.4}
+ .woodguide .pair{gap:7px;flex:none;padding:8px}
+ .pair svg{width:18px}.pair figcaption{font-size:11px}
+ .woods{width:49px;height:56px}.logArt{height:54px}
+ .woods b{font-size:12px;line-height:17px;width:19px}
+}
+@media(max-width:480px){.woodguide p{font-size:13px}.woodguide{gap:9px}}
+@media(max-width:360px),(max-height:540px) and (orientation:landscape){
+ .woodguide{display:block}.woodguide .pair{margin-bottom:8px}
+}
 </style>
 <body><header><div class="brand"><svg width="40" height="44" viewBox="0 0 44 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15 14 23 22 6 30 23 40 15 35 33H9Z" fill="#eec06e33"/><path d="M9 36H35L22 43Z M11 31H33 M22 17L18 25 22 29 26 25Z" fill="currentColor"/><circle cx="4" cy="12" r="1.6"/><circle cx="40" cy="12" r="1.6"/><circle cx="22" cy="4" r="1.6"/></svg><span>Игра за власть</span></div>
 <nav id="modes"></nav><div id="global"></div></header>
@@ -752,9 +827,26 @@ function portRate(type){
 function portPicture(type){
  return `<svg class="portPicture" viewBox="-27.8 -32.16 55.6 64.32" role="img" aria-label="Порт · ${type==="any"?"3 к 1":RN[type]+" 2 к 1"}"><clipPath id="portArt"><polygon points="${hex(32)}"/></clipPath><image clip-path="url(#portArt)" x="-27.8" y="-32.16" width="55.6" height="64.32" preserveAspectRatio="none" href="${ART.tport}"/>${portRate(type)}</svg>`
 }
+function forestPointer({x,y}){
+ const tone='#68ffdc'
+ return `<g class="cue" transform="${P(x,y)}" pointer-events="none" aria-hidden="true">
+ <polygon points="${hex(54.3)}" fill="none" stroke="#091729" stroke-linejoin="round" stroke-width="9"/>
+ <polygon points="${hex(54.3)}" fill="none" stroke="${tone}" stroke-linejoin="round" stroke-width="5.4"/>
+ <polygon points="${hex(52)}" fill="none" stroke="#fffee6" stroke-linejoin="round" stroke-width="1.2"/>
+ <g transform="translate(-39 -12) rotate(10)"><g class="nudge">
+ <path d="M-54 -7H-26V-19L0 0 -26 19V7H-54Z" fill="${tone}" stroke="#09182b" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+ <path d="M-52 -5H-24V-15L-4 0" fill="none" stroke="#ffffe0" stroke-width="2.8" stroke-linejoin="round" />
+ </g></g></g>`
+}
+function lessonTargets(k,ids){
+ if(!guided())return []
+ if(light.length)return light
+ if(k==='hex')return ids
+ return ids.flatMap(i=>(k==='road'?GEO.E:GEO.V)[i].hexes)
+}
 function board(){
  let {H,V,E}=GEO
- const defs=`<defs><clipPath id="box"><rect x="-13" y="-13" width="26" height="26" rx="4"/></clipPath><clipPath id="disc"><circle r="10"/></clipPath><clipPath id="hex"><polygon points="${hex(58.4)}"/></clipPath>
+ const defs=`<defs><linearGradient id="tileGold" x1="0" y1="0" x2=".24" y2="1"><stop stop-color="#fffcdc"/><stop offset=".42" stop-color="#fcd880"/><stop offset="1" stop-color="#a7682f"/></linearGradient><clipPath id="box"><rect x="-13" y="-13" width="26" height="26" rx="4"/></clipPath><clipPath id="disc"><circle r="10"/></clipPath><clipPath id="hex"><polygon points="${hex(58.4)}"/></clipPath>
  <radialGradient id="chip" cx=".38" cy=".3" r=".78"><stop stop-color="#fff9e4"/><stop offset=".77" stop-color="#f6e5b9"/><stop offset="1" stop-color="#c69b65"/></radialGradient>
  <radialGradient id="orb"><stop stop-color="white"/><stop offset=".28" stop-color="#f9e7ff"/><stop offset=".6" stop-color="#be7cee"/><stop offset="1" stop-color="#462573"/></radialGradient>
  ${colors.map((c,i)=>`<linearGradient id="p${i}" x2=".3" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".65"/></linearGradient>`).join('')}
@@ -763,21 +855,24 @@ function board(){
  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>`
  const port=G.ports.map(({e,type},i)=>{
  const m=mid(e),h=H[E[e].hexes[0]],x=m.x+(m.x-h.x)*.94,y=m.y+(m.y-h.y)*.94
- return `<g ${hit('port '+i,'Порт '+(type==='any'?'3 к 1':RN[type]+' 2 к 1'))}${edgeLine(e,'#e6bb6a',3,1)}<g transform="${P(x,y)}"><polygon points="${hex(33)}" fill="#16344a" stroke="#c3a36e" stroke-width="1.4"/><g transform="scale(.545)" clip-path="url(#hex)"><use href="#landport"/></g>${portRate(type)}</g></g>`
+ return `<g ${hit('port '+i,'Порт '+(type==='any'?'3 к 1':RN[type]+' 2 к 1'))}${edgeLine(e,'#e6bb6a',3,1)}<g transform="${P(x,y)}"><polygon points="${hex(33)}" fill="#16344a" stroke="#c3a36e" stroke-width="1.4"/><g transform="scale(.545)" clip-path="url(#hex)"><use class="terrainImg" href="#landport"/></g>${portRate(type)}</g></g>`
  }).join('')
  let {k,ids}=choices()
+ const targets=lessonTargets(k,ids)
+ const forest=guided()&&step===0&&!ghost&&light.includes(12)&&G.hexes[12].res==='wood'&&G.hexes[12].num===8
  let field=H.map(({x,y},i)=>{
  let {res,num}=G.hexes[i],active=light.includes(i),hot=G.lit.includes(i)&&G.robber!==i
- return `<g transform="${P(x,y)}" ${hit('hex '+i,TER[res]+' '+(num||'')+(G.robber===i?' · Посох, добыча закрыта':''))}<polygon points="${hex()}" fill="#61412d" transform="translate(0 3)"/><use href="#land${res}" clip-path="url(#hex)"/><polygon points="${hex(58.5)}" fill="${active||hot?'#fff09523':'transparent'}" stroke="${active||hot?'#ffdd73':'#ecd397'}" stroke-width="${active||hot?3:1.3}"/><polygon points="${hex(56)}" fill="none" stroke="${active||hot?'#fffcd1':'#2a1c2040'}" stroke-width="1"/>${active?`<polygon points="${hex(53)}" fill="none" stroke="#fffaac" stroke-width="2.8" stroke-dasharray="7 4"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="3s" repeatCount="indefinite"/></polygon>`:''}${num?number(num):''}${G.robber===i?`<g transform="translate(${num?0:13} ${num?22:17})"><circle r="16" stroke="#f0c372" stroke-width="1.5" fill="#261836"/><path d="M0 -1v12m-4-11 4 5 4-5" fill="none" stroke="#f1c36e" stroke-width="2"/><circle cy="-5" r="6" fill="url(#orb)" stroke="#ebc992"/></g>`:''}</g>`
+ const emphasis=forest&&i===12?'forest':targets.length&&!targets.includes(i)?'muted':''
+ return `<g data-land="${emphasis}" transform="${P(x,y)}" ${hit('hex '+i,TER[res]+' '+(num||'')+(G.robber===i?' · Посох, добыча закрыта':''))}<polygon points="${hex()}" fill="#61412d" transform="translate(0 3)"/><use class="terrainImg" href="#land${res}" clip-path="url(#hex)"/><polygon points="${hex(58.5)}" fill="${active||hot?'#fff09523':'transparent'}" class="outerRim" stroke="${active||hot?'#fff047':'url(#tileGold)'}" stroke-width="${active||hot?3.7:2.1}"/><polygon points="${hex(56)}" fill="none" class="innerRim" stroke="${active||hot?'#fff9cc':'#39221387'}" stroke-width="${active||hot?1.45:.86}"/>${active?`<polygon points="${hex(53)}" fill="none" stroke="#fffaac" stroke-width="2.8" stroke-dasharray="7 4"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="3s" repeatCount="indefinite"/></polygon>`:''}${num?number(num):''}${G.robber===i?`<g transform="translate(${num?0:13} ${num?22:17})"><circle r="16" stroke="#f0c372" stroke-width="1.5" fill="#261836"/><path d="M0 -1v12m-4-11 4 5 4-5" fill="none" stroke="#f1c36e" stroke-width="2"/><circle cy="-5" r="6" fill="url(#orb)" stroke="#ebc992"/></g>`:''}</g>`
  }).join('')
  let tokens=G.roads.map((p,i)=>p===null?'':`<g ${hit('edge '+i,nm(p)+' · '+placeName('road',i))}${edgeLine(i,'#261d21',7)}${edgeLine(i,colors[p],4)}<g transform="${at('road',i)}">${piece(p,'road')}</g></g>`).join('')+G.verts.map((b,i)=>!b?'':`<g transform="${at('v',i)}" ${hit('vert '+i,nm(b.p)+' · '+placeName(b.f?'fort':'camp',i))}${piece(b.p,b.f?'fort':'camp')}</g>`).join('')
  const target=(id,focus)=>{
  const big=focus||ids.length<6,r=big?15:10
- return `<g transform="${at(k,id)}" class="mark" tabindex="0" role="button" aria-label="${placeName(k,id)}" data-do="place ${k} ${id}"><circle r="${k==='hex'?35:k==='road'?24:28}" fill="transparent"/>${big?`<circle r="${r+3}" fill="none" stroke="#ffdf78" stroke-width="2"><animate attributeName="r" values="16;23;16" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite"/></circle>`:''}<circle r="${r}" fill="${focus?'#fed679':'#0d2434de'}" stroke="${focus?'white':'#ffe8a4'}" stroke-width="1.8"/><path d="M-4 0h8M0-4v8" stroke="${focus?'#3c2917':'#ffe5aa'}" stroke-width="1.8"/></g>`
+ return `<g transform="${at(k,id)}" class="mark${guided()?' lessonMark':''}" tabindex="0" role="button" aria-label="${placeName(k,id)}" data-do="place ${k} ${id}"><circle r="${k==='hex'?35:k==='road'?24:28}" fill="transparent"/>${big?`<circle r="${r+3}" fill="none" stroke="#ffdf78" stroke-width="2"><animate attributeName="r" values="16;23;16" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite"/></circle>`:''}<circle r="${r}" fill="${focus?'#fed679':'#0d2434de'}" stroke="${focus?'white':'#ffe8a4'}" stroke-width="1.8"/><path d="M-4 0h8M0-4v8" stroke="${focus?'#3c2917':'#ffe5aa'}" stroke-width="1.8"/></g>`
  }
  let marks=ids.map(i=>target(i,i===focusId)).join('')
  if(ghost){let {k:kind,i}=ghost;marks+=`<g pointer-events="none" transform="${at(kind,i)}"><circle r="21" fill="#ffe88a80" stroke="#ffeb86" stroke-width="2" stroke-dasharray="4 3"/>${kind==='hex'?'':piece(G.cur,kind,1.2)}</g>`}
- $('map').innerHTML=`<svg viewBox="-362 -312 724 624" xmlns="http://www.w3.org/2000/svg">${defs}<g opacity=".4" fill="none" stroke="#b8e2d8" stroke-width=".8">${[1.07,1.095,1.14].map(s=>`<g transform="scale(${s})">${E.map((e,i)=>e.hexes.length===1?edgeLine(i,'#abd5cf',.75,0):'').join('')}</g>`).join('')}</g><g filter="url(#shadow)">${port}<g transform="${G.historic?"translate(160 244)":"translate(-252 116)"}" ${hit('read castle','Цитадель власти')}<g transform="scale(.57)" clip-path="url(#hex)"><use href="#landcastle"/></g><polygon points="${hex(33)}" fill="none" stroke="#d4b67c"/></g>${field}</g>${tokens}${marks}</svg>`
+ $('map').innerHTML=`<svg viewBox="-362 -312 724 624" xmlns="http://www.w3.org/2000/svg">${defs}<g opacity=".4" fill="none" stroke="#b8e2d8" stroke-width=".8">${[1.07,1.095,1.14].map(s=>`<g transform="scale(${s})">${E.map((e,i)=>e.hexes.length===1?edgeLine(i,'#abd5cf',.75,0):'').join('')}</g>`).join('')}</g><g filter="url(#shadow)">${port}<g transform="${G.historic?"translate(160 244)":"translate(-252 116)"}" ${hit('read castle','Цитадель власти')}<g transform="scale(.57)" clip-path="url(#hex)"><use class="terrainImg" href="#landcastle"/></g><polygon points="${hex(33)}" fill="none" stroke="#d4b67c"/></g>${field}</g>${forest?forestPointer(H[12]):""}${tokens}${marks}</svg>`
  transform()
 }
 let scale=1,dx=0,dy=0,drag=null,dragged=false
@@ -881,11 +976,11 @@ function jump(i){
 }
 function guide(t=guideTab){
  guideTab=t
- show('Справочник',`<div class="row wrap">${Object.keys(tabs).map(s=>button(s,'tab '+Object.keys(tabs).indexOf(s),'choice '+(s===t?'active':''))).join('')}</div><p class="small">Выберите тему или карту. Пока открыт справочник, партия стоит на паузе.</p><div class="${t==='Основы'?'stack':'grid'}">${tabs[t].map(k=>t==='Основы'?button(icon('book')+title[k],'article '+k,'option'):button(`${emblems[k]?token(0,k):`<img loading="lazy" src="${ART[pic(k)]}" class="${pic(k).startsWith('t')?'land':''}">`}${title[k]}`,'article '+k,'tile')).join('')}</div>`)
+ show('Справочник',`<div class="row wrap">${Object.keys(tabs).map(s=>button(s,'tab '+Object.keys(tabs).indexOf(s),'choice '+(s===t?'active':''))).join('')}</div><p class="small">Выберите тему или карту. Пока открыт справочник, партия стоит на паузе.</p><div class="${t==='Основы'?'stack':'grid'}">${tabs[t].map(k=>t==='Основы'?button(icon('book')+title[k],'article '+k,'option'):button(`${emblems[k]?token(0,k):`<img loading="lazy" src="${ART[pic(k)]}" class="${pic(k).startsWith('t')?'land':'res-'+pic(k)}">`}${title[k]}`,'article '+k,'tile')).join('')}</div>`)
 }
 function detail(k,back=false,extra='',port=null){
  const art=pic(k),withPic=ART[art],r=kind(k)
- show(title[k],`<div class="${withPic?'detail':''}">${emblems[k]?token(0,k):port?portPicture(port):withPic?`<img class="card ${art.startsWith('t')?'land':''}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
+ show(title[k],`<div class="${withPic?'detail':''}">${emblems[k]?token(0,k):port?portPicture(port):withPic?`<img class="card ${art.startsWith('t')?'land':'res-'+art}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
  ${k==='about'?'<p>Неофициальный учебный проект по настольной игре ЛАС ИГРАС. Рисунки земель и части карт взяты из каталога ЛАС ИГРАС. Остальные карты показаны по фотографиям из коробки. Жетоны перерисованы по образцам из коробки.</p><a href="https://cdn2.static1-sima-land.com/share/36493.pdf" target="_blank" rel="noreferrer">Буклет издателя ↗</a>':''}
  <div class="row wrap">${RES.includes(k)||k==='desert'?button('Показать на поле','locate '+k,'link'):''}${button('К столу','close','btn')}</div></div></div>${back?'<hr class="divider">'+button('← Все темы раздела','guide','link'):''}`)
 }
@@ -941,7 +1036,8 @@ function inspect(k,i){
  const b=G.verts[i];detail(b.f?'fort':'camp',false,`<b>${nm(b.p)}</b><p>${yieldText(i,b.f?2:1)}</p>`)
 }
 function resource(k,n,label,action){
- return button(`<img alt="${label}" src="${ART[k]}"><span class="qty">${n}</span><span>${label}</span>`,action,'resource '+(n===0?'empty':''))
+ const face=`<span class="front"><img alt="" src="${ART[k]}"><span class="qty">${n}</span></span>`
+ return button(face+`<span class="rlabel">${label}</span>`,action,'resource res-'+k+(n===0?' empty':''),false,label+', '+n)
 }
 function rack(){
  let p=player(),r=p.res
@@ -949,12 +1045,19 @@ function rack(){
 }
 function tutor(){return `<div class="tutor"><div class="portrait" style="background-image:url(${ART.mage0})"></div><div><div class="eyebrow">Наставник</div><h3>Оливер Великий</h3></div></div>`}
 const promptBtn=()=>`<div class="action">${button(icon('eye')+'Показать ход','hint','btn')}${button('Почему так?','why','btn')}</div>`
+function woodGuide(){
+ return `<div class="woodguide"><div class="pair" aria-label="Лес с восьмёркой даёт дерево">
+ <figure><div class="woods"><img src="${ART.twood}" alt=""><b>8</b></div><figcaption>Лес</figcaption></figure>
+ <svg viewBox="0 0 38 20" width="32" height="20" aria-hidden="true"><path d="M2 10H35M25 2L35 10L25 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <figure><img class="logArt" src="${ART.wood}" alt=""><figcaption>Дерево</figcaption></figure></div>
+ <p>Найдите лес с восьмёркой. Если выпадет 8, каждый лагерь у этого леса получит по карте дерева. Вы играете за жёлтых.</p></div>`
+}
 function lessonPanel(){
  let act=['roll','','','tradeLesson','','buy','',''][step]
  let cta=['Бросить кубики','','','Обменять 4 на 1','','Купить магию','',''][step]
  return `${tutor()}<div class="spread">${button(`Урок ${step+1} из 8`,'contents','eyebrow')}${button(icon('list')+'Все уроки','contents','link')}</div>
  <div class="progress">${idx(8,i=>button('','jump '+i,i===step?'cur':i<step?'done':'',false,topics[i]))}</div>
- <h1>${topics[step]}</h1><p>${lessons[step][0]}</p>
+ <h1>${topics[step]}</h1>${step===0?woodGuide():`<p>${lessons[step][0]}</p>`}
  <div class="task"><div class="row">${icon('target')}<span class="eyebrow">Ваше задание</span></div>${lessons[step][1]}</div>
  ${act?button(icon(step===0?'die':step===3?'trade':'star')+cta,'lesson '+act,'primary full'):''}${promptBtn()}${button(icon('book')+'Правило · '+title[['turn','road','camp','trade','fort','card','seven','goal'][step]],'read '+['turn','road','camp','trade','fort','card','seven','goal'][step],'link')}${step?`<div class="small">${esc(G.log[0])}</div>`:''}<hr class="divider">${button(icon('target')+'Самостоятельная практика','practice','link')}`
 }
