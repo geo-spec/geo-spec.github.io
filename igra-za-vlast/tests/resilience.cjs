@@ -131,8 +131,9 @@ const TESTS={
    await T.page.reload();await ready(T.page)
    await startMatch(T)
    assert.equal(await T.ev(()=>mem),false)
-   const warned=await T.ev(()=>$('toast').textContent+' '+$('status').textContent+' '+$('panel').textContent)
-   assert.match(warned,/не сохран/i,'нет предупреждения, что партия не сохраняется')
+   // Всплывающая строка может смениться другим сообщением, надпись у номера хода остаётся.
+   const warned=await T.ev(()=>$('status').textContent)
+   assert.match(warned,/^Без сохранения/,'нет предупреждения, что партия не сохраняется: '+warned.slice(0,160))
    assert.deepEqual(T.errors,[])
    return 'игра идёт, игрок предупреждён'
   }finally{await T.close()}
