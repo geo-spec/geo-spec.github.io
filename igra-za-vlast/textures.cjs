@@ -1,7 +1,9 @@
 // Координаты текстур на снимках указаны при заданной длине большей стороны.
 const sharp=require('sharp'),dir=process.argv[2];
 const photos={}, jobs=[];
+const catalog=require('./catalog.cjs')
 function map(name,src,n,p,w=320,h=460,cut=.96,light=1){
+ if(catalog.has(name))return
  jobs.push(async()=>{
  const {data,info}=await (photos[src]??=sharp(dir+'/'+src+'.jpg').rotate().removeAlpha().toColourspace('srgb').raw().toBuffer({resolveWithObject:true}));
  const s=Math.max(info.width,info.height)/n, pixels=Buffer.alloc(w*h*3);

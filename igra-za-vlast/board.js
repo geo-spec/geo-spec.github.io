@@ -37,6 +37,13 @@ function placeName(k,i){
 function number(n){
  return `<g transform="translate(0 22)" fill="${[5,6,8,9].includes(n)?'#b13327':'#37241a'}"><circle cy="2" r="16" fill="#331e17a0"/><circle r="15.7" fill="url(#chip)" stroke="#99683d" stroke-width="1.1"/><circle r="13.6" fill="none" stroke="#cca569" stroke-width=".6"/><text text-anchor="middle" y="4" font-family="Georgia,serif" font-size="18" font-weight="bold">${n}</text>${idx(PIPS(n),i=>`<circle r="1.15" cx="${(i-(PIPS(n)-1)/2)*3.25}" cy="8.5"/>`)}</g>`
 }
+// На иллюстрации уже есть знак дерева. На столе и в описании его закрывает курс выбранного порта.
+function portRate(type){
+ return `<rect x="-22" y="9.5" width="44" height="17" rx="7" fill="#102334" stroke="#d9bb84" stroke-width=".8"/>${type==='any'?'':`<image x="-20" y="10.5" height="15" width="15" href="${ART[type]}" preserveAspectRatio="xMidYMin slice"/>`}<text x="${type==='any'?0:7}" y="22.5" fill="#ffebbe" font-size="13" font-weight="bold" text-anchor="middle">${type==='any'?3:2}:1</text>`
+}
+function portPicture(type){
+ return `<svg class="portPicture" viewBox="-27.8 -32.16 55.6 64.32" role="img" aria-label="Порт · ${type==="any"?"3 к 1":RN[type]+" 2 к 1"}"><clipPath id="portArt"><polygon points="${hex(32)}"/></clipPath><image clip-path="url(#portArt)" x="-27.8" y="-32.16" width="55.6" height="64.32" preserveAspectRatio="none" href="${ART.tport}"/>${portRate(type)}</svg>`
+}
 function board(){
  let {H,V,E}=GEO
  const defs=`<defs><clipPath id="box"><rect x="-13" y="-13" width="26" height="26" rx="4"/></clipPath><clipPath id="disc"><circle r="10"/></clipPath><clipPath id="hex"><polygon points="${hex(58.4)}"/></clipPath>
@@ -48,12 +55,12 @@ function board(){
  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>`
  const port=G.ports.map(({e,type},i)=>{
  const m=mid(e),h=H[E[e].hexes[0]],x=m.x+(m.x-h.x)*.94,y=m.y+(m.y-h.y)*.94
- return `<g ${hit('port '+i,'Порт '+(type==='any'?'3 к 1':RN[type]+' 2 к 1'))}${edgeLine(e,'#e6bb6a',3,1)}<g transform="${P(x,y)}"><polygon points="${hex(33)}" fill="#16344a" stroke="#c3a36e" stroke-width="1.4"/><g transform="scale(.545)" clip-path="url(#hex)"><use href="#landport"/></g><rect x="-22" y="7" width="44" height="17" rx="7" fill="#102334" stroke="#d9bb84" stroke-width=".8"/>${type==='any'?'':`<image x="-20" y="8" height="15" width="15" href="${ART[type]}" preserveAspectRatio="xMidYMin slice"/>`}<text x="${type==='any'?0:7}" y="20" fill="#ffebbe" font-size="13" font-weight="bold" text-anchor="middle">${type==='any'?3:2}:1</text></g></g>`
+ return `<g ${hit('port '+i,'Порт '+(type==='any'?'3 к 1':RN[type]+' 2 к 1'))}${edgeLine(e,'#e6bb6a',3,1)}<g transform="${P(x,y)}"><polygon points="${hex(33)}" fill="#16344a" stroke="#c3a36e" stroke-width="1.4"/><g transform="scale(.545)" clip-path="url(#hex)"><use href="#landport"/></g>${portRate(type)}</g></g>`
  }).join('')
  let {k,ids}=choices()
  let field=H.map(({x,y},i)=>{
  let {res,num}=G.hexes[i],active=light.includes(i),hot=G.lit.includes(i)&&G.robber!==i
- return `<g transform="${P(x,y)}" ${hit('hex '+i,TER[res]+' '+(num||'')+(G.robber===i?' · Посох, добыча закрыта':''))}<polygon points="${hex()}" fill="#61412d" transform="translate(0 3)"/><use href="#land${res}" clip-path="url(#hex)" style="filter:saturate(1.14) brightness(1.08)"/><polygon points="${hex(58.5)}" fill="${active||hot?'#fff09523':'transparent'}" stroke="${active||hot?'#ffdd73':'#ecd397'}" stroke-width="${active||hot?3:1.3}"/><polygon points="${hex(56)}" fill="none" stroke="${active||hot?'#fffcd1':'#2a1c2040'}" stroke-width="1"/>${active?`<polygon points="${hex(53)}" fill="none" stroke="#fffaac" stroke-width="2.8" stroke-dasharray="7 4"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="3s" repeatCount="indefinite"/></polygon>`:''}${num?number(num):''}${G.robber===i?`<g transform="translate(${num?0:13} ${num?22:17})"><circle r="16" stroke="#f0c372" stroke-width="1.5" fill="#261836"/><path d="M0 -1v12m-4-11 4 5 4-5" fill="none" stroke="#f1c36e" stroke-width="2"/><circle cy="-5" r="6" fill="url(#orb)" stroke="#ebc992"/></g>`:''}</g>`
+ return `<g transform="${P(x,y)}" ${hit('hex '+i,TER[res]+' '+(num||'')+(G.robber===i?' · Посох, добыча закрыта':''))}<polygon points="${hex()}" fill="#61412d" transform="translate(0 3)"/><use href="#land${res}" clip-path="url(#hex)"/><polygon points="${hex(58.5)}" fill="${active||hot?'#fff09523':'transparent'}" stroke="${active||hot?'#ffdd73':'#ecd397'}" stroke-width="${active||hot?3:1.3}"/><polygon points="${hex(56)}" fill="none" stroke="${active||hot?'#fffcd1':'#2a1c2040'}" stroke-width="1"/>${active?`<polygon points="${hex(53)}" fill="none" stroke="#fffaac" stroke-width="2.8" stroke-dasharray="7 4"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="3s" repeatCount="indefinite"/></polygon>`:''}${num?number(num):''}${G.robber===i?`<g transform="translate(${num?0:13} ${num?22:17})"><circle r="16" stroke="#f0c372" stroke-width="1.5" fill="#261836"/><path d="M0 -1v12m-4-11 4 5 4-5" fill="none" stroke="#f1c36e" stroke-width="2"/><circle cy="-5" r="6" fill="url(#orb)" stroke="#ebc992"/></g>`:''}</g>`
  }).join('')
  let tokens=G.roads.map((p,i)=>p===null?'':`<g ${hit('edge '+i,nm(p)+' · '+placeName('road',i))}${edgeLine(i,'#261d21',7)}${edgeLine(i,colors[p],4)}<g transform="${at('road',i)}">${piece(p,'road')}</g></g>`).join('')+G.verts.map((b,i)=>!b?'':`<g transform="${at('v',i)}" ${hit('vert '+i,nm(b.p)+' · '+placeName(b.f?'fort':'camp',i))}${piece(b.p,b.f?'fort':'camp')}</g>`).join('')
  const target=(id,focus)=>{

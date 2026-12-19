@@ -78,10 +78,10 @@ function guide(t=guideTab){
  guideTab=t
  show('Справочник',`<div class="row wrap">${Object.keys(tabs).map(s=>button(s,'tab '+Object.keys(tabs).indexOf(s),'choice '+(s===t?'active':''))).join('')}</div><p class="small">Выберите тему или карту. Пока открыт справочник, партия стоит на паузе.</p><div class="${t==='Основы'?'stack':'grid'}">${tabs[t].map(k=>t==='Основы'?button(icon('book')+title[k],'article '+k,'option'):button(`${emblems[k]?token(0,k):`<img loading="lazy" src="${ART[pic(k)]}" class="${pic(k).startsWith('t')?'land':''}">`}${title[k]}`,'article '+k,'tile')).join('')}</div>`)
 }
-function detail(k,back=false,extra=''){
+function detail(k,back=false,extra='',port=null){
  const art=pic(k),withPic=ART[art],r=kind(k)
- show(title[k],`<div class="${withPic?'detail':''}">${emblems[k]?token(0,k):withPic?`<img class="card ${art.startsWith('t')?'land':''}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
- ${k==='about'?'<p>Неофициальный учебный проект по настольной игре ЛАС ИГРАС. Земли и карты взяты с фотографий компонентов. Жетоны перерисованы по образцам из коробки.</p><a href="https://cdn2.static1-sima-land.com/share/36493.pdf" target="_blank" rel="noreferrer">Буклет издателя ↗</a>':''}
+ show(title[k],`<div class="${withPic?'detail':''}">${emblems[k]?token(0,k):port?portPicture(port):withPic?`<img class="card ${art.startsWith('t')?'land':''}" src="${withPic}" alt="${title[k]}">`:''}<div>${extra}${COST[k]?`<div class="callout">${PRICE(k)}</div>`:''}${k!==r?`<span class="eyebrow">${title[r]}</span>`:''}<p>${rulesText(k)}</p>${RES.includes(k)?`<div class="row"><img class="land" width="78" src="${ART['t'+k]}"><div>${TER[k]}<br><small>В резерве ${G.bank[k]}</small></div></div>`:''}
+ ${k==='about'?'<p>Неофициальный учебный проект по настольной игре ЛАС ИГРАС. Рисунки земель и части карт взяты из каталога ЛАС ИГРАС. Остальные карты показаны по фотографиям из коробки. Жетоны перерисованы по образцам из коробки.</p><a href="https://cdn2.static1-sima-land.com/share/36493.pdf" target="_blank" rel="noreferrer">Буклет издателя ↗</a>':''}
  <div class="row wrap">${RES.includes(k)||k==='desert'?button('Показать на поле','locate '+k,'link'):''}${button('К столу','close','btn')}</div></div></div>${back?'<hr class="divider">'+button('← Все темы раздела','guide','link'):''}`)
 }
 function choices(){
@@ -131,7 +131,7 @@ function inspect(k,i){
  const info=bs.map(b=>`${nm(b.p)} · ${b.f?'крепость':'лагерь'}`).join(', ')
  return detail(res,false,`<h3>${TER[res]} ${num||''}</h3><p>${num?`Частота - ${PIPS(num)} из 36. `:''}${i===G.robber?'Здесь стоит Посох. Добыча остановлена. ':''}${info||'Рядом пока нет построек.'}</p>`)
  }
- if(k==='port'){const t=G.ports[i].type;return detail('port',false,`<b>${t==='any'?'3 : 1 · Любой ресурс':'2 : 1 · '+RN[t]}</b>`)}
+ if(k==='port'){const t=G.ports[i].type;return detail('port',false,`<b>${t==='any'?'3 : 1 · Любой ресурс':'2 : 1 · '+RN[t]}</b>`,t)}
  if(k==='edge')return detail('road',false,`<b>${nm(G.roads[i])} · цепь ${G.roadLens[G.roads[i]]}</b>`)
  const b=G.verts[i];detail(b.f?'fort':'camp',false,`<b>${nm(b.p)}</b><p>${yieldText(i,b.f?2:1)}</p>`)
 }

@@ -12,6 +12,30 @@ const url=process.argv[2]||pathToFileURL(__dirname+'/index.html').href
  const run=fn=>page.evaluate(fn)
  const act=s=>page.locator('[data-do="'+s+'"]:visible').first()
  await page.goto(url)
+ const images=await run(async()=>Promise.all(Object.entries(ART).map(async ([name,src])=>{
+  const img=new Image();img.src=src;await img.decode()
+  return [name,img.naturalWidth,img.naturalHeight]
+ })))
+ const land=['twood','tstone','tapple','tgold','tcrystal','tcastle','tdesert','tport']
+ const cards=['wood','stone','apple','gold','crystal','paths','market','bounty','back','mage14','beast4']
+ for(const id of [...land,...cards]){
+  const entry=images.find(([name])=>name===id)
+  assert.deepEqual(entry?.slice(1),land.includes(id)?[426,492]:[432,650],id)
+ }
+ assert.ok(await run(()=>document.querySelectorAll('#scores .token path')[1].getAttribute('d')===emblems.road[1]))
+ for(let i=0;i<9;i++){
+  const match=await page.evaluate(i=>{
+   const {type}=G.ports[i]
+   inspect('port',i)
+   const rate=$('popup').querySelector('svg.portPicture')
+   const icon=rate.querySelectorAll('image')[1]
+   const valid=rate.querySelector('text').textContent===(type==='any'?'3:1':'2:1') && (type==='any'?!icon:icon.getAttribute('href')===ART[type])
+   command('close')
+   return valid
+  },i)
+  assert.ok(match,'Порт '+i)
+ }
+ console.log('Проверены изображения каталога, значок в счёте и 9 портов')
  for(const [width,height] of [[320,568],[360,740],[390,844],[667,375],[844,390],[768,1024],[910,720],[1024,768],[1280,720],[1366,600],[1440,900]]){
   await page.setViewportSize({width,height})
   await run(()=>{loadMode('sand',true);command('test main');ask('Кто ведёт?')})
